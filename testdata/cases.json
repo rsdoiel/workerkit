@@ -3482,6 +3482,50 @@
     ]
   },
   {
+    "name": "release check: a Go project with a TypeScript part",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "tools": [
+      "git",
+      "go"
+    ],
+    "exit": 0,
+    "commit": {
+      "good/deno.json": "{}\n"
+    },
+    "failing": []
+  },
+  {
+    "name": "release check: a stale version.ts in a TypeScript part",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "tools": [
+      "git",
+      "go"
+    ],
+    "exit": 1,
+    "commit": {
+      "good/deno.json": "{}\n",
+      "good/version.ts": "export const version: string = \"0.0.1\";\n"
+    },
+    "failing": [
+      "version-file"
+    ],
+    "stdoutIncludes": [
+      "version.ts"
+    ]
+  },
+  {
     "name": "release check: neither Go nor Deno",
     "workspace": "check",
     "cwd": ".",
