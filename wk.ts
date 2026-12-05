@@ -3,7 +3,8 @@
 import { join } from "@std/path";
 import { asFailure, Failure, negative, usage } from "./errors.ts";
 import { topics } from "./help.ts";
-import { Status, status, targets } from "./repos.ts";
+import { exists, Status, status, Target, targets } from "./repos.ts";
+import { clone, Outcome, pull } from "./sync.ts";
 import { licenseText, releaseDate, releaseHash, version } from "./version.ts";
 import {
   currentProject,
@@ -18,7 +19,13 @@ import {
  * Example:
  *   const r: Result = { text: "a\n", data: { projects: ["a"] }, failures: [] };
  */
-type Result = { text: string; data: object; failures: Failure[] };
+type Result = {
+  text: string;
+  data: object;
+  failures: Failure[];
+  /** A closing line for standard error. */
+  summary?: string;
+};
 
 /** Command is one row of the command table. */
 type Command = {
@@ -101,11 +108,85 @@ async function repoStatus(w: Workspace, args: string[]): Promise<Result> {
   };
 }
 
+/** each runs an action on every item, keeping going past failures, and
+ * collects the results. Quiet results are listed only when asked by name. */
+async function each<T extends { name: string }>(
+  items: T[],
+  named: boolean,
+  quiet: string,
+  act: (item: T) => Promise<Outcome>,
+): Promise<Result> {
+  const failures: Failure[] = [];
+  const repositories: { name: string; result: string }[] = [];
+  const counts: Record<string, number> = {};
+  for (const item of items) {
+    let outcome: Outcome;
+    try {
+      outcome = await act(item);
+    } catch (err) {
+      outcome = { result: "failed", failure: asFailure(err) };
+    }
+    const { result, failure: f } = outcome;
+    counts[result] = (counts[result] ?? 0) + 1;
+    if (named || result !== quiet) {
+      repositories.push({ name: item.name, result });
+    }
+    if (f) {
+      failures.push(new Failure(`${item.name}: ${f.message}`, f.kind, f.code));
+    }
+  }
+  return {
+    text: lines(repositories.map((r) => `${r.name}\t${r.result}`)),
+    data: { repositories, counts },
+    failures,
+    summary: Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", "),
+  };
+}
+
+const unique = <T>(items: T[]) => [...new Set(items)];
+
+async function repoClone(w: Workspace, args: string[]): Promise<Result> {
+  const listed = new Map(w.entries.map((e) => [e.name, e]));
+  const names = args.length > 0 ? unique(args) : [...listed.keys()];
+  const wanted = names.map((name) => {
+    const entry = listed.get(name);
+    if (!entry) throw negative(`no project named ${name}`);
+    return entry;
+  });
+  const named = args.length > 0;
+  return await each(wanted, named, "present", (e) => clone(w, e, named));
+}
+
+const isClone = async (t: Target) =>
+  await isDirectory(t.path) && await exists(join(t.path, ".git"));
+
+async function repoPull(w: Workspace, args: string[]): Promise<Result> {
+  // A directory that cannot be searched only matters if it hides a name,
+  // which is then reported as unknown.
+  const all = await targets(w, () => {});
+  const wanted: Target[] = [];
+  if (args.length === 0) {
+    for (const t of all) {
+      if (t.kind === "project" && await isClone(t)) wanted.push(t);
+    }
+  } else {
+    for (const name of unique(args)) {
+      const t = all.find((t) => t.name === name);
+      if (!t) throw negative(`no repository named ${name}`);
+      if (!await isClone(t)) throw negative(`${name} is not a clone`);
+      wanted.push(t);
+    }
+  }
+  return await each(wanted, args.length > 0, "current", pull);
+}
+
 /** The command table: usage checks and dispatch come from it. */
 const commands: Command[] = [
   { noun: "project", verb: "list", maxArgs: 0, run: projectList },
   { noun: "project", verb: "show", maxArgs: 1, run: projectShow },
   { noun: "repo", verb: "status", maxArgs: 1, run: repoStatus },
+  { noun: "repo", verb: "clone", maxArgs: Infinity, run: repoClone },
+  { noun: "repo", verb: "pull", maxArgs: Infinity, run: repoPull },
 ];
 
 const longOptions = ["help", "version", "license", "json"];
@@ -188,6 +269,7 @@ async function dispatch(
     await Deno.stdout.write(new TextEncoder().encode(result.text));
   }
   for (const f of result.failures) console.error(`wk: ${f.message}`);
+  if (result.summary) console.error(`wk: ${result.summary}`);
   return result.failures[0]?.code ?? 0;
 }
 

@@ -1,0 +1,16 @@
+{
+  "repositories": [
+    {
+      "name": "behind",
+      "result": "updated"
+    },
+    {
+      "name": "current",
+      "result": "current"
+    }
+  ],
+  "counts": {
+    "updated": 1,
+    "current": 1
+  }
+}

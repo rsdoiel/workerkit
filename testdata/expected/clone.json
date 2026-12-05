@@ -1,0 +1,25 @@
+{
+  "repositories": [
+    {
+      "name": "delta",
+      "result": "cloned"
+    },
+    {
+      "name": "epsilon",
+      "result": "cloned"
+    },
+    {
+      "name": "zeta",
+      "result": "cloned"
+    },
+    {
+      "name": "gamma",
+      "result": "no-url"
+    }
+  ],
+  "counts": {
+    "cloned": 3,
+    "present": 1,
+    "no-url": 1
+  }
+}

@@ -1,0 +1,3 @@
+lost	failed
+odd	failed
+delta	cloned

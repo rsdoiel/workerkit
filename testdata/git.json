@@ -289,5 +289,751 @@
         ]
       ]
     }
+  ],
+  "clone": [
+    {
+      "dir": ".seed/delta",
+      "before": {
+        "delta.txt": "delta\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/example/delta"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/epsilon",
+      "before": {
+        "epsilon.txt": "epsilon\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/example/epsilon"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/zeta",
+      "before": {
+        "zeta.txt": "zeta\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/example/zeta"
+        ]
+      ]
+    }
+  ],
+  "clonefail": [
+    {
+      "dir": ".seed/delta",
+      "before": {
+        "delta.txt": "delta\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/example/delta"
+        ]
+      ]
+    }
+  ],
+  "pull": [
+    {
+      "dir": ".seed/behind",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/behind.git"
+        ]
+      ]
+    },
+    {
+      "dir": "behind",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/behind.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/current",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/current.git"
+        ]
+      ]
+    },
+    {
+      "dir": "current",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/current.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/ahead",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/ahead.git"
+        ]
+      ]
+    },
+    {
+      "dir": "ahead",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/ahead.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/untracked",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/untracked.git"
+        ]
+      ]
+    },
+    {
+      "dir": "untracked",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/untracked.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/blocked",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/blocked.git"
+        ]
+      ]
+    },
+    {
+      "dir": "blocked",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/blocked.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/diverged",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/diverged.git"
+        ]
+      ]
+    },
+    {
+      "dir": "diverged",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/diverged.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/gone",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/gone.git"
+        ]
+      ]
+    },
+    {
+      "dir": "gone",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/gone.git",
+          "."
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/behind",
+      "before": {
+        "file.txt": "two\n"
+      },
+      "steps": [
+        [
+          "commit",
+          "-q",
+          "-a",
+          "-m",
+          "two"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/behind.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/untracked",
+      "before": {
+        "file.txt": "two\n"
+      },
+      "steps": [
+        [
+          "commit",
+          "-q",
+          "-a",
+          "-m",
+          "two"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/untracked.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/blocked",
+      "before": {
+        "file.txt": "two\n"
+      },
+      "steps": [
+        [
+          "commit",
+          "-q",
+          "-a",
+          "-m",
+          "two"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/blocked.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/diverged",
+      "before": {
+        "file.txt": "two\n"
+      },
+      "steps": [
+        [
+          "commit",
+          "-q",
+          "-a",
+          "-m",
+          "two"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/diverged.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": "ahead",
+      "steps": [
+        [
+          "commit",
+          "-q",
+          "--allow-empty",
+          "-m",
+          "local"
+        ]
+      ]
+    },
+    {
+      "dir": "diverged",
+      "steps": [
+        [
+          "commit",
+          "-q",
+          "--allow-empty",
+          "-m",
+          "local"
+        ]
+      ]
+    },
+    {
+      "dir": "blocked",
+      "steps": [],
+      "after": {
+        "file.txt": "mine\n"
+      }
+    },
+    {
+      "dir": "untracked",
+      "steps": [],
+      "after": {
+        "mine.txt": "mine\n"
+      }
+    },
+    {
+      "dir": "gone",
+      "steps": [
+        [
+          "remote",
+          "set-url",
+          "origin",
+          "../.remotes/nowhere.git"
+        ]
+      ]
+    },
+    {
+      "dir": "noupstream",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "commit",
+          "-q",
+          "--allow-empty",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "pullkeep": [
+    {
+      "dir": ".seed/ignored",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "init",
+          "-q",
+          "--bare",
+          "-b",
+          "main",
+          "../../.remotes/ignored.git"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/ignored.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": "ignored",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/ignored.git",
+          "."
+        ]
+      ],
+      "after": {
+        "secret.txt": "mine\n",
+        ".git/info/exclude": "secret.txt\n"
+      }
+    },
+    {
+      "dir": ".seed/ignored",
+      "before": {
+        "secret.txt": "theirs\n"
+      },
+      "steps": [
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "two"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/ignored.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/autostash",
+      "before": {
+        "file.txt": "one\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "init",
+          "-q",
+          "--bare",
+          "-b",
+          "main",
+          "../../.remotes/autostash.git"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/autostash.git",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": "autostash",
+      "steps": [
+        [
+          "clone",
+          "-q",
+          "../.remotes/autostash.git",
+          "."
+        ],
+        [
+          "config",
+          "merge.autostash",
+          "true"
+        ]
+      ],
+      "after": {
+        "file.txt": "mine\n"
+      }
+    },
+    {
+      "dir": ".seed/autostash",
+      "before": {
+        "file.txt": "two\n"
+      },
+      "steps": [
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "two"
+        ],
+        [
+          "push",
+          "-q",
+          "../../.remotes/autostash.git",
+          "main"
+        ]
+      ]
+    }
   ]
 }

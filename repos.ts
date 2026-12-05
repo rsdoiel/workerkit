@@ -1,5 +1,5 @@
 // repos.ts finds the Git repositories of a workspace and reads their state.
-// Nothing here changes a repository or contacts a remote.
+// Nothing here changes a repository or contacts a remote; sync.ts does that.
 import { dirname, join } from "@std/path";
 import { badData, Failure } from "./errors.ts";
 import { isDirectory, Workspace } from "./workspace.ts";
@@ -40,7 +40,18 @@ export type Status = {
   kind: Target["kind"];
 };
 
-async function exists(path: string): Promise<boolean> {
+/** exists reports whether anything, even a dangling link, is at path.
+ *
+ * Parameters:
+ *   path (string) — the path to test
+ *
+ * Returns:
+ *   Promise<boolean>
+ *
+ * Example:
+ *   await exists("/tmp"); // true
+ */
+export async function exists(path: string): Promise<boolean> {
   try {
     await Deno.lstat(path);
     return true;
@@ -131,7 +142,28 @@ export function parseStatus(
   };
 }
 
-async function git(dir: string): Promise<string> {
+/** GitResult is how a git command ended.
+ *
+ * Example:
+ *   const r: GitResult = { success: false, stdout: "", reason: "fatal: no" };
+ */
+export type GitResult = { success: boolean; stdout: string; reason: string };
+
+/** git runs a git command in a directory. Git answers only for that
+ * directory's repository, speaks English and never prompts on the terminal.
+ *
+ * Parameters:
+ *   dir (string) — the directory to run in
+ *   args (string[]) — the arguments to git
+ *
+ * Returns:
+ *   Promise<GitResult> — reason is the line of standard error that best
+ *   explains a failure; throws an unavailable Failure when there is no git
+ *
+ * Example:
+ *   (await git(root, ["fetch", "-q"])).success;
+ */
+export async function git(dir: string, args: string[]): Promise<GitResult> {
   // Variables set by a calling Git hook must not redirect us, and a damaged
   // .git must not let Git answer for the repository above.
   const env = Deno.env.toObject();
@@ -139,13 +171,16 @@ async function git(dir: string): Promise<string> {
   delete env.GIT_WORK_TREE;
   delete env.GIT_INDEX_FILE;
   env.GIT_CEILING_DIRECTORIES = dirname(await Deno.realPath(dir));
+  env.GIT_TERMINAL_PROMPT = "0";
+  env.LC_ALL = "C";
   let out: Deno.CommandOutput;
   try {
     out = await new Deno.Command("git", {
-      args: ["--no-optional-locks", "status", "--porcelain=v2", "--branch"],
+      args,
       cwd: dir,
       clearEnv: true,
       env,
+      stdin: "null",
     }).output();
   } catch (err) {
     if (err instanceof Deno.errors.NotFound) {
@@ -154,8 +189,35 @@ async function git(dir: string): Promise<string> {
     throw err;
   }
   const decode = (b: Uint8Array) => new TextDecoder().decode(b);
-  if (!out.success) throw badData(decode(out.stderr).trim().split("\n")[0]);
-  return decode(out.stdout);
+  const errors = decode(out.stderr).trim().split("\n");
+  return {
+    success: out.success,
+    stdout: decode(out.stdout),
+    reason: errors.find((l) => /^(fatal|error):/.test(l)) ?? errors[0],
+  };
+}
+
+/** readState asks git for the state of the repository in a directory.
+ *
+ * Parameters:
+ *   dir (string) — a directory holding .git
+ *
+ * Returns:
+ *   Promise<object> — as parseStatus; throws a data Failure when git cannot
+ *   read the repository
+ *
+ * Example:
+ *   (await readState(root)).branch; // "main"
+ */
+export async function readState(dir: string) {
+  const out = await git(dir, [
+    "--no-optional-locks",
+    "status",
+    "--porcelain=v2",
+    "--branch",
+  ]);
+  if (!out.success) throw badData(out.reason);
+  return parseStatus(out.stdout);
 }
 
 /** status reads the state of one target.
@@ -180,5 +242,5 @@ export async function status(t: Target): Promise<Status> {
   if (!await exists(join(t.path, ".git"))) {
     return as({ state: "not-git", ...none });
   }
-  return as(parseStatus(await git(t.path)));
+  return as(await readState(t.path));
 }

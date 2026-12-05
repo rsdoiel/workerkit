@@ -490,5 +490,351 @@
     "stderrIncludes": [
       "wk: bad"
     ]
+  },
+  {
+    "name": "help lists clone and pull",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "repo"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "repo clone",
+      "repo pull"
+    ]
+  },
+  {
+    "name": "clone missing projects",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone"
+    ],
+    "exit": 0,
+    "stdout": "clone.txt",
+    "changed": {
+      "delta/delta.txt": "delta\n",
+      "epsilon/epsilon.txt": "epsilon\n",
+      "zeta/zeta.txt": "zeta\n"
+    },
+    "absent": [
+      "gamma"
+    ],
+    "origins": {
+      "delta": "git@github.com:example/delta",
+      "epsilon": "git@github.com:example/epsilon",
+      "zeta": "git@codeberg.org:example/zeta"
+    },
+    "stderrIncludes": [
+      "cloned 3"
+    ]
+  },
+  {
+    "name": "clone from deep inside",
+    "workspace": "clone",
+    "cwd": "present",
+    "args": [
+      "repo",
+      "clone",
+      "delta"
+    ],
+    "exit": 0,
+    "stdout": "clone-delta.txt",
+    "changed": {
+      "delta/delta.txt": "delta\n"
+    },
+    "absent": [
+      "epsilon",
+      "present/delta"
+    ]
+  },
+  {
+    "name": "clone as JSON",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone",
+      "--json"
+    ],
+    "exit": 0,
+    "json": "clone.json",
+    "changed": {
+      "delta/delta.txt": "delta\n",
+      "epsilon/epsilon.txt": "epsilon\n",
+      "zeta/zeta.txt": "zeta\n"
+    }
+  },
+  {
+    "name": "clone a project already there",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone",
+      "present"
+    ],
+    "exit": 0,
+    "stdout": "clone-present.txt"
+  },
+  {
+    "name": "clone a project without a URL",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone",
+      "gamma"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "gamma"
+    ],
+    "absent": [
+      "gamma"
+    ]
+  },
+  {
+    "name": "clone checks every name first",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone",
+      "delta",
+      "nosuch"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "nosuch"
+    ],
+    "absent": [
+      "delta"
+    ]
+  },
+  {
+    "name": "clone continues past failures",
+    "workspace": "clonefail",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone"
+    ],
+    "exit": 69,
+    "stdout": "clonefail.txt",
+    "changed": {
+      "delta/delta.txt": "delta\n"
+    },
+    "absent": [
+      "lost",
+      "odd"
+    ],
+    "stderrIncludes": [
+      "wk: lost",
+      "wk: odd",
+      "cloned 1",
+      "failed 2"
+    ]
+  },
+  {
+    "name": "clone refuses an unsupported URL",
+    "workspace": "clonefail",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "clone",
+      "odd"
+    ],
+    "exit": 65,
+    "stderrIncludes": [
+      "wk: odd"
+    ],
+    "absent": [
+      "odd"
+    ]
+  },
+  {
+    "name": "pull every listed clone",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull"
+    ],
+    "exit": 1,
+    "stdout": "pull.txt",
+    "changed": {
+      "behind/file.txt": "two\n",
+      "untracked/file.txt": "two\n"
+    },
+    "absent": [
+      "absent"
+    ],
+    "stderrIncludes": [
+      "wk: blocked",
+      "wk: diverged",
+      "wk: gone",
+      "updated 2",
+      "current 2"
+    ]
+  },
+  {
+    "name": "pull one",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "behind"
+    ],
+    "exit": 0,
+    "stdout": "pull-behind.txt",
+    "changed": {
+      "behind/file.txt": "two\n"
+    }
+  },
+  {
+    "name": "pull with nothing new",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "current",
+      "ahead"
+    ],
+    "exit": 0,
+    "stdout": "pull-current.txt"
+  },
+  {
+    "name": "pull as JSON",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "behind",
+      "current",
+      "-j"
+    ],
+    "exit": 0,
+    "json": "pull-two.json",
+    "changed": {
+      "behind/file.txt": "two\n"
+    }
+  },
+  {
+    "name": "pull will not merge",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "diverged"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "wk: diverged"
+    ]
+  },
+  {
+    "name": "pull keeps local edits",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "blocked"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "wk: blocked"
+    ]
+  },
+  {
+    "name": "pull an unreachable remote",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "gone"
+    ],
+    "exit": 69,
+    "stderrIncludes": [
+      "wk: gone"
+    ]
+  },
+  {
+    "name": "pull the workspace repository by name",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "."
+    ],
+    "exit": 0,
+    "stdout": "pull-root.txt"
+  },
+  {
+    "name": "pull a project that is not cloned",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "absent"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "absent"
+    ]
+  },
+  {
+    "name": "pull unknown repository",
+    "workspace": "pull",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "behind",
+      "nosuch"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "nosuch"
+    ]
+  },
+  {
+    "name": "pull keeps an ignored file",
+    "workspace": "pullkeep",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "ignored"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "wk: ignored"
+    ]
+  },
+  {
+    "name": "pull does not autostash",
+    "workspace": "pullkeep",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "pull",
+      "autostash"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "wk: autostash"
+    ]
   }
 ]

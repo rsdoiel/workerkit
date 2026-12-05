@@ -1,0 +1,6 @@
+behind	updated
+noupstream	no-upstream
+untracked	updated
+blocked	blocked
+diverged	diverged
+gone	failed

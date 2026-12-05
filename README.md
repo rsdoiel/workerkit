@@ -3,13 +3,16 @@
 `wk` is a command line tool for curating a workspace of projects, as listed in
 its `Experiments.md` or `Projects.md`.
 
-**Status: concept.** The first commands, which only read, work.
+**Status: concept.** Commands to list projects and to check, clone and update
+their repositories work.
 
 ```
 wk help [TOPIC]
 wk project list
 wk project show [NAME]
 wk repo status [NAME]
+wk repo clone [NAME...]
+wk repo pull [NAME...]
 ```
 
 ## Build

@@ -36,6 +36,12 @@ project show [NAME]
 repo status [NAME]
 : the state of the workspace's repositories
 
+repo clone [NAME...]
+: clone listed projects that are missing
+
+repo pull [NAME...]
+: fetch and fast-forward clones
+
 # OPTIONS
 
 -h, --help
@@ -56,19 +62,20 @@ repo status [NAME]
 : success
 
 1
-: no project or repository of that name
+: no project or repository of that name; no URL to clone; a repository that
+  has diverged or whose local changes are in the way
 
 2
 : bad command line, or unknown help topic
 
 65
-: a codemeta.json or a repository could not be read
+: a codemeta.json or a repository could not be read, or a URL is unsupported
 
 66
 : no workspace, or a named input is missing
 
 69
-: git is not available
+: git is not available, or a clone or fetch could not be completed
 
 70
 : an unclassified error
@@ -109,6 +116,10 @@ wk repo — the Git repositories of a workspace
 
 wk repo status [NAME]
 
+wk repo clone [NAME...]
+
+wk repo pull [NAME...]
+
 # DESCRIPTION
 
 repo status prints tab-separated name, state, branch, ahead, behind and kind,
@@ -126,6 +137,24 @@ are not followed.
 
 A repository that cannot be read is reported on standard error; the others are
 still listed.
+
+repo clone clones listed projects that have a URL and no directory into the
+directory named after the project; without NAME, all of them. https URLs at
+GitHub, Codeberg, GitLab and Bitbucket are cloned over SSH. Other https, ssh
+and git@host: URLs are used as written; anything else is refused. The results
+are cloned, present, no-url and failed.
+
+repo pull fetches, then fast-forwards the current branch to its upstream. It
+never merges, rebases or discards local changes. Without NAME it takes every
+listed project that is a clone; NAME may be anything repo status reports,
+including "." and unlisted repositories. The results are updated, current,
+no-upstream, diverged, blocked and failed.
+
+Both act without asking. Every name is checked before anything is done, then
+every project is attempted; the exit status is that of the first failure. Each
+project with something to say gets a tab-separated name and result line;
+present and current are listed only for projects named. Counts go to standard
+error.
 `;
 
 const index = `# TOPICS
@@ -137,7 +166,7 @@ project
 : listing and showing projects
 
 repo
-: the state of repositories
+: the state, cloning and updating of repositories
 `;
 
 /** The help topics by name; the empty name is the main page. */

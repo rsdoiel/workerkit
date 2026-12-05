@@ -1,7 +1,7 @@
 // wk_test.ts runs the command line cases in testdata/cases.json against wk.
 // The cases are data so that a later port can be checked with the same files.
 // Set WK_BIN to test a built executable; otherwise wk.ts is run with Deno.
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
 import { copy } from "@std/fs/copy";
 import { walk } from "@std/fs/walk";
 import { dirname, fromFileUrl, join, relative, resolve } from "@std/path";
@@ -16,6 +16,12 @@ type Case = {
   json?: string;
   stdoutIncludes?: string[];
   stderrIncludes?: string[];
+  /** Files the command creates or rewrites, with their new contents. */
+  changed?: Record<string, string>;
+  /** Paths that must not exist afterwards. */
+  absent?: string[];
+  /** The origin URL expected in each named repository. */
+  origins?: Record<string, string>;
 };
 
 type Repo = {
@@ -39,6 +45,23 @@ const gitEnv = {
   GIT_COMMITTER_NAME: "t",
   GIT_COMMITTER_EMAIL: "t@example.org",
 };
+
+/** gitHosts sends the SSH URLs of the hosting services to bare repositories
+ * under .remotes in the test workspace. Only local transport is allowed, so a
+ * test can never reach the network. */
+function gitHosts(root: string): Record<string, string> {
+  const hosts = ["git@github.com:", "git@codeberg.org:"];
+  const env: Record<string, string> = {
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_SSH_COMMAND: "false",
+    GIT_CONFIG_COUNT: String(hosts.length),
+  };
+  hosts.forEach((host, i) => {
+    env[`GIT_CONFIG_KEY_${i}`] = `url.${join(root, ".remotes")}/.insteadOf`;
+    env[`GIT_CONFIG_VALUE_${i}`] = host;
+  });
+  return env;
+}
 
 function command(args: string[]): [string, string[]] {
   const bin = Deno.env.get("WK_BIN");
@@ -104,7 +127,7 @@ for (const c of cases) {
       const out = await new Deno.Command(program, {
         args,
         cwd: join(root, c.cwd),
-        env: gitEnv,
+        env: { ...gitEnv, ...gitHosts(root) },
       }).output();
       const stdout = new TextDecoder().decode(out.stdout);
       const stderr = new TextDecoder().decode(out.stderr);
@@ -120,7 +143,22 @@ for (const c of cases) {
       }
       for (const s of c.stdoutIncludes ?? []) assertStringIncludes(stdout, s);
       for (const s of c.stderrIncludes ?? []) assertStringIncludes(stderr, s);
-      assertEquals(await snapshot(root), before, "wk must not change files");
+      assertEquals(
+        await snapshot(root),
+        { ...before, ...c.changed },
+        "files after wk",
+      );
+      for (const path of c.absent ?? []) {
+        await assertRejects(() => Deno.lstat(join(root, path)));
+      }
+      for (const [dir, url] of Object.entries(c.origins ?? {})) {
+        const origin = await new Deno.Command("git", {
+          args: ["config", "--local", "remote.origin.url"],
+          cwd: join(root, dir),
+          env: gitEnv,
+        }).output();
+        assertEquals(new TextDecoder().decode(origin.stdout).trim(), url);
+      }
     } finally {
       await Deno.remove(root, { recursive: true });
     }
