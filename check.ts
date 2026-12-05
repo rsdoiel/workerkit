@@ -224,6 +224,9 @@ export async function releaseCheck(
       if (!v) return undefined;
       const found: string[] = [];
       let applies = false;
+      // A go.mod at the root makes Go the primary language, which owns the
+      // version; parts in another language need no version file of their own.
+      const isGo = await read("go.mod") !== undefined;
       for (
         const [file, markers] of [
           ["version.go", ["go.mod"]],
@@ -239,6 +242,7 @@ export async function releaseCheck(
           }
           continue;
         }
+        if (isGo && file !== "version.go") continue;
         for (const marker of markers) {
           if (await read(marker) === undefined) continue;
           applies = true;

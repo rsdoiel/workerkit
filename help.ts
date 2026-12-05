@@ -300,8 +300,8 @@ version
 : codemeta.json has a version
 
 version-file
-: version.go and version.ts carry it; go.mod needs version.go, and deno.json
-  needs version.ts
+: version.go and version.ts, where present, carry it; go.mod needs version.go,
+  and deno.json without a go.mod needs version.ts
 
 citation
 : CITATION.cff carries the version, and datePublished as date-released
