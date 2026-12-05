@@ -1,0 +1,15 @@
+frob/	created
+frob/.git	created
+frob/codemeta.json	created
+frob/LICENSE	created
+frob/README.md	created
+frob/.gitignore	created
+frob/go.mod	created
+frob/frob.go	created
+frob/frob_test.go	created
+frob/version.go	created
+frob/CITATION.cff	created
+kb:frob	created
+agents/projects/frob/notes/overview.md	created
+agents/projects/index.md	created
+Projects.md	updated

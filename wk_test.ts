@@ -22,6 +22,16 @@ type Case = {
   absent?: string[];
   /** The origin URL expected in each named repository. */
   origins?: Record<string, string>;
+  /** The programs on PATH, git being the real one and the others stand-ins
+   * from testdata/tools; without this the real PATH is used. */
+  tools?: string[];
+  /** A directory under expected/ whose files the command creates or rewrites;
+   * "_gitignore" stands for ".gitignore". */
+  created?: string;
+  /** What the stand-ins are expected to log, one "directory: command" each. */
+  calls?: string[];
+  /** The branch expected to be checked out in each named repository. */
+  branches?: Record<string, string>;
 };
 
 type Repo = {
@@ -73,7 +83,7 @@ function command(args: string[]): [string, string[]] {
     "--allow-read",
     "--allow-write",
     "--allow-env",
-    "--allow-run=git",
+    "--allow-run=git,go,cmt,kb",
     join(here, "wk.ts"),
     ...args,
   ]];
@@ -118,17 +128,67 @@ async function snapshot(root: string): Promise<Record<string, string>> {
   return files;
 }
 
+/** fill replaces the values in expected files that depend on the day. */
+function fill(text: string): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, "0");
+  const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${
+    two(now.getDate())
+  }`;
+  return text.replaceAll("{today}", today)
+    .replaceAll("{year}", String(now.getFullYear()));
+}
+
+async function expectedFiles(c: Case): Promise<Record<string, string>> {
+  const files: Record<string, string> = { ...c.changed };
+  if (c.created) {
+    const tree = join(data, "expected", c.created);
+    for await (const e of walk(tree, { includeDirs: false })) {
+      const name = relative(tree, e.path).replace(/_gitignore$/, ".gitignore");
+      files[name] = fill(await Deno.readTextFile(e.path));
+    }
+  }
+  return files;
+}
+
+/** onPath builds a directory holding only the named programs. */
+async function onPath(dir: string, tools: string[]): Promise<string> {
+  for (const tool of tools) {
+    let target = join(data, "tools", tool);
+    if (tool === "git") {
+      for (const d of (Deno.env.get("PATH") ?? "").split(":")) {
+        target = join(d, "git");
+        if (await Deno.stat(target).then(() => true, () => false)) break;
+      }
+    }
+    await Deno.symlink(target, join(dir, tool));
+  }
+  return dir;
+}
+
 for (const c of cases) {
   Deno.test(`wk: ${c.name}`, async () => {
-    const root = await Deno.makeTempDir();
+    const root = await Deno.realPath(await Deno.makeTempDir());
+    const aside = await Deno.makeTempDir();
+    const log = join(aside, "calls");
     try {
       await setUp(root, c.workspace);
       const before = await snapshot(root);
       const [program, args] = command(c.args);
+      const env: Record<string, string> = {
+        ...gitEnv,
+        ...gitHosts(root),
+        WK_CALLS: log,
+      };
+      if (c.tools) {
+        const bin = join(aside, "bin");
+        await Deno.mkdir(bin);
+        env.PATH = await onPath(bin, c.tools);
+      }
       const out = await new Deno.Command(program, {
         args,
         cwd: join(root, c.cwd),
-        env: { ...gitEnv, ...gitHosts(root) },
+        env,
       }).output();
       const stdout = new TextDecoder().decode(out.stdout);
       const stderr = new TextDecoder().decode(out.stderr);
@@ -146,7 +206,7 @@ for (const c of cases) {
       for (const s of c.stderrIncludes ?? []) assertStringIncludes(stderr, s);
       assertEquals(
         await snapshot(root),
-        { ...before, ...c.changed },
+        { ...before, ...await expectedFiles(c) },
         "files after wk",
       );
       for (const path of c.absent ?? []) {
@@ -160,8 +220,27 @@ for (const c of cases) {
         }).output();
         assertEquals(new TextDecoder().decode(origin.stdout).trim(), url);
       }
+      if (c.calls) {
+        const made = await Deno.readTextFile(log).catch(() => "");
+        assertEquals(
+          made.split("\n").filter((l) => l !== "").map((l) =>
+            l.replace(root, ".")
+          ),
+          c.calls,
+          "programs run",
+        );
+      }
+      for (const [dir, branch] of Object.entries(c.branches ?? {})) {
+        const head = await new Deno.Command("git", {
+          args: ["symbolic-ref", "--short", "HEAD"],
+          cwd: join(root, dir),
+          env: gitEnv,
+        }).output();
+        assertEquals(new TextDecoder().decode(head.stdout).trim(), branch);
+      }
     } finally {
       await Deno.remove(root, { recursive: true });
+      await Deno.remove(aside, { recursive: true });
     }
   });
 }

@@ -15,8 +15,22 @@ const comment = "# added by wk repo ignore";
 export type Found = { path: string; marker: ".git" | ".ignore_this" };
 
 /** ignored asks git which of some directories its ignore patterns match. A
- * personal exclude file is not counted. */
-async function ignored(root: string, paths: string[]): Promise<Set<string>> {
+ * personal exclude file is not counted.
+ *
+ * Parameters:
+ *   root (string) — the root of the repository
+ *   paths (string[]) — directories relative to it
+ *
+ * Returns:
+ *   Promise<Set<string>> — those that are ignored
+ *
+ * Example:
+ *   (await ignored(w.root, ["tmp"])).has("tmp");
+ */
+export async function ignored(
+  root: string,
+  paths: string[],
+): Promise<Set<string>> {
   if (paths.length === 0) return new Set();
   // "./" keeps a name starting with ":" from being read as pathspec magic.
   const out = await git(root, [

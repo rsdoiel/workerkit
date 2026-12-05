@@ -2,6 +2,7 @@
 // parsing and output.
 import { join } from "@std/path";
 import { codemetaSync } from "./codemeta.ts";
+import { projectCreate } from "./create.ts";
 import { depsCheck } from "./deps.ts";
 import { asFailure, Failure, negative, usage } from "./errors.ts";
 import { topics } from "./help.ts";
@@ -24,9 +25,13 @@ type Command = {
   noun: string;
   verb: string;
   maxArgs: number;
-  /** Whether the command accepts --write. */
-  writes?: boolean;
-  run: (w: Workspace, args: string[], write: boolean) => Promise<Result>;
+  /** The options it accepts besides --help, --version, --license and --json. */
+  takes?: string[];
+  run: (
+    w: Workspace,
+    args: string[],
+    options: Map<string, string>,
+  ) => Promise<Result>;
 };
 
 async function projectList(w: Workspace): Promise<Result> {
@@ -173,8 +178,9 @@ async function repoPull(w: Workspace, args: string[]): Promise<Result> {
 async function repoIgnore(
   w: Workspace,
   _args: string[],
-  write: boolean,
+  options: Map<string, string>,
 ): Promise<Result> {
+  const write = options.has("write");
   const failures: Failure[] = [];
   const found = await unignored(w.root, (err) => failures.push(asFailure(err)));
   let written = false;
@@ -210,22 +216,37 @@ async function repoIgnore(
 const commands: Command[] = [
   { noun: "project", verb: "list", maxArgs: 0, run: projectList },
   { noun: "project", verb: "show", maxArgs: 1, run: projectShow },
+  {
+    noun: "project",
+    verb: "create",
+    maxArgs: 3,
+    takes: ["description", "section"],
+    run: projectCreate,
+  },
   { noun: "repo", verb: "status", maxArgs: 1, run: repoStatus },
   { noun: "repo", verb: "clone", maxArgs: Infinity, run: repoClone },
   { noun: "repo", verb: "pull", maxArgs: Infinity, run: repoPull },
-  { noun: "repo", verb: "ignore", maxArgs: 0, writes: true, run: repoIgnore },
+  {
+    noun: "repo",
+    verb: "ignore",
+    maxArgs: 0,
+    takes: ["write"],
+    run: repoIgnore,
+  },
   { noun: "deps", verb: "check", maxArgs: Infinity, run: depsCheck },
   { noun: "release", verb: "order", maxArgs: 0, run: releaseOrder },
   {
     noun: "codemeta",
     verb: "sync",
     maxArgs: Infinity,
-    writes: true,
-    run: codemetaSync,
+    takes: ["write"],
+    run: (w, args, options) => codemetaSync(w, args, options.has("write")),
   },
 ];
 
 const longOptions = ["help", "version", "license", "json", "write"];
+/** Long options followed by a value, as the next word or after "=". */
+const valueOptions = ["description", "section"];
 
 /** parseArgs separates options, which may appear anywhere, from words.
  *
@@ -233,22 +254,29 @@ const longOptions = ["help", "version", "license", "json", "write"];
  *   args (string[]) — the command-line arguments
  *
  * Returns:
- *   object — the set of options by long name, and the other words; throws a
- *   usage Failure on an unknown option
+ *   object — the options by long name, with their values ("" for those that
+ *   take none), and the other words; throws a usage Failure on an unknown
+ *   option or a missing value
  *
  * Example:
  *   parseArgs(["repo", "-j", "status"]).options.has("json"); // true
  */
 export function parseArgs(args: string[]) {
-  const options = new Set<string>();
+  const options = new Map<string, string>();
   const words: string[] = [];
   const add = (given: string, found: string | undefined) => {
     if (!found) throw usage(`unknown option ${given}`);
-    options.add(found);
+    options.set(found, "");
   };
-  for (const a of args) {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
     if (a.startsWith("--")) {
-      add(a, longOptions.find((o) => a === `--${o}`));
+      const [, name, value] = a.match(/^--([^=]*)(?:=([\s\S]*))?$/)!;
+      if (valueOptions.includes(name)) {
+        const v = value ?? args[++i];
+        if (v === undefined) throw usage(`--${name} needs a value`);
+        options.set(name, v);
+      } else add(a, longOptions.find((o) => a === `--${o}`));
     } else if (a.startsWith("-") && a.length > 1) {
       for (const c of a.slice(1)) {
         add(`-${c}`, longOptions.find((o) => o[0] === c));
@@ -266,7 +294,7 @@ function help(topic: string): number {
 }
 
 async function dispatch(
-  options: Set<string>,
+  options: Map<string, string>,
   words: string[],
 ): Promise<number> {
   const [noun, verb, ...args] = words;
@@ -295,12 +323,13 @@ async function dispatch(
   if (args.length > command.maxArgs) {
     throw usage(`too many arguments for ${noun} ${verb}`);
   }
-  const write = options.has("write");
-  if (write && !command.writes) {
-    throw usage(`--write does not apply to ${noun} ${verb}`);
+  for (const name of options.keys()) {
+    if (name !== "json" && !command.takes?.includes(name)) {
+      throw usage(`--${name} does not apply to ${noun} ${verb}`);
+    }
   }
   const w = await findWorkspace(await Deno.realPath(Deno.cwd()));
-  const result = await command.run(w, args, write);
+  const result = await command.run(w, args, options);
   const errors = result.failures.map(errorObject);
   if (options.has("json")) {
     const data = errors.length ? { ...result.data, errors } : result.data;

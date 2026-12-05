@@ -1,0 +1,5 @@
+{
+  "name": "old",
+  "description": "An older thing.",
+  "programmingLanguage": ["Go >= 1.20"]
+}

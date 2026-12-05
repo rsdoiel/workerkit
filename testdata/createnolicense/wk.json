@@ -1,0 +1,15 @@
+{
+  "modulePrefix": "github.com/me/",
+  "copyrightHolder": "A. Author",
+  "author": [
+    {
+      "id": "https://orcid.org/0000-0000-0000-0000",
+      "type": "Person",
+      "givenName": "A.",
+      "familyName": "Author"
+    }
+  ],
+  "license": "https://example.org/license.txt",
+  "licenseFile": "templates/none.txt",
+  "section": "Tools"
+}

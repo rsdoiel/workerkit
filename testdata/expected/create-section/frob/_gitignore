@@ -1,0 +1,11 @@
+bin/
+dist/
+man/
+testout/
+*~
+*#
+*.swp
+*.tmp
+*.bak
+.env
+*.env

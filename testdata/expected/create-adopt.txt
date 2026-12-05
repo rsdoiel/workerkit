@@ -1,0 +1,14 @@
+old/	kept
+old/.git	created
+.gitignore	kept
+old/codemeta.json	kept
+old/LICENSE	created
+old/README.md	kept
+old/.gitignore	created
+old/go.mod	created
+old/version.go	created
+old/CITATION.cff	created
+kb:old	kept
+agents/projects/old/notes/overview.md	kept
+agents/projects/index.md	kept
+Experiments.md	kept

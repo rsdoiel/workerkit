@@ -1408,5 +1408,886 @@
     "stderrIncludes": [
       "wk.json"
     ]
+  },
+  {
+    "name": "help lists project create",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "project"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "project create",
+      "--description",
+      "--section"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create a Go module",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 0,
+    "stdout": "create-frob.txt",
+    "created": "create-frob",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "branches": {
+      "frob": "main"
+    },
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create from deep inside",
+    "workspace": "create",
+    "cwd": "deep/x",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 0,
+    "stdout": "create-frob.txt",
+    "created": "create-frob",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create as JSON",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description=A thing that frobs.",
+      "--json"
+    ],
+    "exit": 0,
+    "json": "create-frob.json",
+    "created": "create-frob",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create under a named section",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs.",
+      "--section",
+      "Language Models"
+    ],
+    "exit": 0,
+    "created": "create-section",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create without a root repository or records",
+    "workspace": "createbare",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "Reads a | b."
+    ],
+    "exit": 0,
+    "stdout": "create-bare.txt",
+    "created": "create-bare",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob Reads a | b."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create adopts a directory",
+    "workspace": "adopt",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "old",
+      "go",
+      "module"
+    ],
+    "exit": 0,
+    "stdout": "create-adopt.txt",
+    "created": "create-adopt",
+    "calls": [
+      "./old: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show old"
+    ],
+    "absent": [
+      "old/old.go",
+      "old/old_test.go"
+    ],
+    "branches": {
+      "old": "main"
+    },
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create stops when kb fails",
+    "workspace": "createfail",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 69,
+    "created": "create-fail",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob"
+    ],
+    "stderrIncludes": [
+      "database is locked"
+    ],
+    "absent": [
+      "agents/projects/frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses capitals",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "Frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "Frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses a hyphen",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "my-tool",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "my-tool"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses a leading digit",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "9lives",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "9lives"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses a reserved name",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "workspace",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "workspace"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses a Go keyword",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "type",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "type"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses package main",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "main",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "main"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses an unknown language",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "rust",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses an unknown kind",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "tui",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs a kind",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs a description",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "--description"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses a description of two lines",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "one\ntwo"
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses an option without a value",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "--description"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses an unknown section",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs.",
+      "--section",
+      "Nowhere"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "Nowhere"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create takes no --write",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs.",
+      "--write"
+    ],
+    "exit": 2,
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "list takes no --description",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list",
+      "--description",
+      "x"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "--description"
+    ],
+    "calls": [],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs a configuration",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "wk.json"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs an author",
+    "workspace": "createnoauthor",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "author"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs the license file",
+    "workspace": "createnolicense",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "templates/none.txt"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs the configured section",
+    "workspace": "createnosection",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "Nowhere"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses a project in another language",
+    "workspace": "createother",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "ts",
+      "go",
+      "module"
+    ],
+    "exit": 1,
+    "calls": [],
+    "stderrIncludes": [
+      "TypeScript"
+    ],
+    "absent": [
+      "ts/.git"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses bad codemeta.json",
+    "workspace": "createbadjson",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 65,
+    "calls": [],
+    "stderrIncludes": [
+      "codemeta.json"
+    ],
+    "absent": [
+      "frob/.git"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create cannot replace a file",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "taken",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 73,
+    "calls": [],
+    "stderrIncludes": [
+      "taken"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create needs cmt",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 69,
+    "tools": [
+      "git",
+      "go",
+      "kb"
+    ],
+    "stderrIncludes": [
+      "cmt"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ]
+  },
+  {
+    "name": "create needs kb",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 69,
+    "tools": [
+      "git",
+      "go",
+      "cmt"
+    ],
+    "stderrIncludes": [
+      "kb"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ]
+  },
+  {
+    "name": "create needs go",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 69,
+    "tools": [
+      "git",
+      "cmt",
+      "kb"
+    ],
+    "stderrIncludes": [
+      "go"
+    ],
+    "calls": [],
+    "absent": [
+      "frob"
+    ]
   }
 ]

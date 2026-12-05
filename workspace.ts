@@ -105,13 +105,82 @@ export async function isDirectory(path: string): Promise<boolean> {
   }
 }
 
-async function readIfPresent(path: string): Promise<string | undefined> {
+/** readIfPresent reads a text file; a missing one is undefined.
+ *
+ * Parameters:
+ *   path (string) — the file
+ *
+ * Returns:
+ *   Promise<string | undefined>
+ *
+ * Example:
+ *   await readIfPresent("/no/such/file"); // undefined
+ */
+export async function readIfPresent(
+  path: string,
+): Promise<string | undefined> {
   try {
     return await Deno.readTextFile(path);
   } catch (err) {
     if (err instanceof Deno.errors.NotFound) return undefined;
     throw err;
   }
+}
+
+/** addEntry puts a project at the end of a section of a project list.
+ *
+ * Parameters:
+ *   text (string) — the contents of the list
+ *   section (string) — the text of the heading to put it under
+ *   name (string) — the project
+ *   description (string) — one line
+ *
+ * Returns:
+ *   string | undefined — the new list, or undefined without such a heading
+ *
+ * Example:
+ *   addEntry("## Tools\n", "Tools", "a", "A."); // "## Tools\n\na\n: A.\n"
+ */
+export function addEntry(
+  text: string,
+  section: string,
+  name: string,
+  description: string,
+): string | undefined {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  let fence = "";
+  let start = -1;
+  let end = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const mark = lines[i].match(/^(```|~~~)/)?.[1];
+    if (fence) {
+      if (mark === fence) fence = "";
+      continue;
+    }
+    if (mark) {
+      fence = mark;
+      continue;
+    }
+    const heading = lines[i].match(/^#{1,6}\s+(.*?)\s*$/);
+    if (!heading) continue;
+    if (start >= 0) {
+      end = i;
+      break;
+    }
+    if (heading[1] === section) start = i;
+  }
+  if (start < 0) return undefined;
+  let last = end - 1;
+  while (lines[last].trim() === "") last--;
+  const rest = lines.slice(end);
+  return [
+    ...lines.slice(0, last + 1),
+    "",
+    name,
+    `: ${description}`,
+    ...(rest.length > 0 ? ["", ...rest] : [""]),
+  ].join(eol);
 }
 
 /** findWorkspace reads the nearest project list at or above a directory.

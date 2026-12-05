@@ -5,13 +5,14 @@ its `Experiments.md` or `Projects.md`.
 
 **Status: concept.** Commands to list projects and to check, clone and update
 their repositories, and to keep nested repositories out of the workspace
-repository, and to check Go dependencies, release order and `codemeta.json`,
+repository, to create a Go module project, and to check Go dependencies, release order and `codemeta.json`,
 work.
 
 ```
 wk help [TOPIC]
 wk project list
 wk project show [NAME]
+wk project create NAME go module [--description TEXT] [--section NAME]
 wk repo status [NAME]
 wk repo clone [NAME...]
 wk repo pull [NAME...]
@@ -23,11 +24,20 @@ wk codemeta sync [NAME...] [--write]
 
 ## Configuration
 
-The Go commands read `wk.json` at the workspace root:
+The Go commands and `project create` read `wk.json` at the workspace root:
 
 ```json
-{ "modulePrefix": "github.com/NAME/" }
+{
+  "modulePrefix": "github.com/NAME/",
+  "copyrightHolder": "A. Author",
+  "author": [{ "type": "Person", "givenName": "A.", "familyName": "Author" }],
+  "license": "https://www.gnu.org/licenses/agpl-3.0.txt",
+  "licenseFile": "templates/license.txt",
+  "section": "Tools"
+}
 ```
+
+The Go commands need only `modulePrefix`.
 
 ## Build
 

@@ -1,0 +1,7 @@
+{
+  "modulePrefix": "github.com/me/",
+  "copyrightHolder": "A. Author",
+  "license": "https://example.org/license.txt",
+  "licenseFile": "templates/license.txt",
+  "section": "Tools"
+}

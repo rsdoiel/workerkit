@@ -1,0 +1,68 @@
+{
+  "items": [
+    {
+      "path": "frob/",
+      "result": "created"
+    },
+    {
+      "path": "frob/.git",
+      "result": "created"
+    },
+    {
+      "path": ".gitignore",
+      "result": "updated"
+    },
+    {
+      "path": "frob/codemeta.json",
+      "result": "created"
+    },
+    {
+      "path": "frob/LICENSE",
+      "result": "created"
+    },
+    {
+      "path": "frob/README.md",
+      "result": "created"
+    },
+    {
+      "path": "frob/.gitignore",
+      "result": "created"
+    },
+    {
+      "path": "frob/go.mod",
+      "result": "created"
+    },
+    {
+      "path": "frob/frob.go",
+      "result": "created"
+    },
+    {
+      "path": "frob/frob_test.go",
+      "result": "created"
+    },
+    {
+      "path": "frob/version.go",
+      "result": "created"
+    },
+    {
+      "path": "frob/CITATION.cff",
+      "result": "created"
+    },
+    {
+      "path": "kb:frob",
+      "result": "created"
+    },
+    {
+      "path": "agents/projects/frob/notes/overview.md",
+      "result": "created"
+    },
+    {
+      "path": "agents/projects/index.md",
+      "result": "updated"
+    },
+    {
+      "path": "Experiments.md",
+      "result": "updated"
+    }
+  ]
+}

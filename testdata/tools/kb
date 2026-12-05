@@ -1,0 +1,12 @@
+#!/bin/sh
+# A stand-in for kb in tests; see wk_test.ts.
+[ "$1" = --version ] && { echo "kb fake"; exit 0; }
+printf '%s: kb %s\n' "$(pwd -P)" "$*" >>"$WK_CALLS"
+[ -f .kb-fail ] && { echo "kb: database is locked" >&2; exit 75; }
+if [ "$2" = show ]; then
+  if [ -f .kb-projects ]; then
+    while read -r p; do [ "$p" = "$3" ] && exit 0; done <.kb-projects
+  fi
+  echo "kb: project \"$3\" not found" >&2
+  exit 1
+fi

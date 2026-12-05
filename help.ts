@@ -33,6 +33,9 @@ project list
 project show [NAME]
 : one project; without NAME, the one containing the current directory
 
+project create NAME go module [--description TEXT] [--section NAME]
+: set up a new project, or adopt a directory
+
 repo status [NAME]
 : the state of the workspace's repositories
 
@@ -73,13 +76,17 @@ codemeta sync [NAME...] [--write]
 
 # CONFIGURATION
 
-deps, release and codemeta read wk.json at the workspace root:
+project create, deps, release and codemeta read wk.json at the workspace root:
 
 ~~~
 { "modulePrefix": "github.com/NAME/" }
 ~~~
 
-modulePrefix begins the paths of your own Go modules. They work on the go.mod
+project create also needs copyrightHolder, author (a list, copied into
+codemeta.json), license (its URL), licenseFile (a file in the workspace holding
+its text) and section (the project list heading for new entries).
+
+modulePrefix begins the paths of your own Go modules. The Go commands work on the go.mod
 files at the root of each listed, cloned project and in the directories
 immediately below it.
 
@@ -111,6 +118,9 @@ immediately below it.
 70
 : an unclassified error
 
+73
+: a directory or repository could not be created
+
 74
 : a write failed
 
@@ -131,6 +141,8 @@ wk project list
 
 wk project show [NAME]
 
+wk project create NAME go module [--description TEXT] [--section NAME]
+
 # DESCRIPTION
 
 project list
@@ -143,6 +155,21 @@ project show
   containing the current directory.
 
 Neither changes anything.
+
+project create makes NAME/ a Git repository with codemeta.json, LICENSE,
+README.md, .gitignore, go.mod, NAME.go and NAME_test.go, and has cmt write
+version.go and CITATION.cff. It ignores NAME/ in the workspace repository, adds
+the project to the knowledge base with kb, writes its overview and row under
+agents/projects, and lists it in the project list.
+
+It never overwrites a file, so it adopts an existing directory, and running it
+again finishes what is missing. Source files are not added to a directory that
+has Go sources. Without --description, the one in codemeta.json is used.
+
+NAME is lowercase letters, digits and _, starting with a letter, and not a Go
+keyword, main or workspace. Everything is checked before anything is written; a
+later failure leaves what was done. Each item is printed as created, updated or
+kept. It does not commit, push or create a repository on a host.
 `;
 
 const repo = `# NAME
@@ -275,7 +302,7 @@ index
 : this list
 
 project
-: listing and showing projects
+: listing, showing and creating projects
 
 repo
 : the state, cloning, updating and ignoring of repositories

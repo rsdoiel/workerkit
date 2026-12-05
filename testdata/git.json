@@ -1980,5 +1980,117 @@
         ]
       ]
     }
+  ],
+  "create": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "adopt": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "/old\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "createother": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "createnoauthor": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "createnolicense": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "createnosection": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "createbadjson": [
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
   ]
 }
