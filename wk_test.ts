@@ -1,7 +1,12 @@
 // wk_test.ts runs the command line cases in testdata/cases.json against wk.
 // The cases are data so that a later port can be checked with the same files.
 // Set WK_BIN to test a built executable; otherwise wk.ts is run with Deno.
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertRejects,
+  assertStringIncludes,
+} from "@std/assert";
 import { copy } from "@std/fs/copy";
 import { walk } from "@std/fs/walk";
 import { dirname, fromFileUrl, join, relative, resolve } from "@std/path";
@@ -16,6 +21,14 @@ type Case = {
   json?: string;
   stdoutIncludes?: string[];
   stderrIncludes?: string[];
+  stderrExcludes?: string[];
+  /** Files written (or, when null, removed) in a repository of the workspace,
+   * then committed and pushed, before the command; "{today}" is filled in. */
+  commit?: Record<string, string | null>;
+  /** Git commands run before the command, each a directory and arguments. */
+  git?: string[][];
+  /** The first column of each line of standard output, in order. */
+  failing?: string[];
   /** Files the command creates or rewrites, with their new contents. */
   changed?: Record<string, string>;
   /** Files and symbolic links added to the workspace before the command, and
@@ -114,18 +127,36 @@ async function setUp(root: string, workspace: string) {
   for (const repo of repos[workspace] ?? []) {
     const dir = join(root, repo.dir);
     await Deno.mkdir(dir, { recursive: true });
-    await write(dir, repo.before);
-    for (const args of repo.steps) {
-      const out = await new Deno.Command("git", {
-        args,
-        cwd: dir,
-        env: gitEnv,
-        stdout: "null",
-        stderr: "piped",
-      }).output();
-      if (!out.success) throw new Error(new TextDecoder().decode(out.stderr));
-    }
-    await write(dir, repo.after);
+    await write(dir, filled(repo.before));
+    for (const args of repo.steps) await git(dir, args);
+    await write(dir, filled(repo.after));
+  }
+}
+
+/** git runs one setup step. */
+async function git(dir: string, args: string[]) {
+  const out = await new Deno.Command("git", {
+    args,
+    cwd: dir,
+    env: gitEnv,
+    stdout: "null",
+    stderr: "piped",
+  }).output();
+  if (!out.success) throw new Error(new TextDecoder().decode(out.stderr));
+}
+
+/** commit changes files in the workspace's repositories, then commits and
+ * pushes each repository touched. The first part of a path is the repository. */
+async function commit(root: string, files: Record<string, string | null> = {}) {
+  for (const [name, text] of Object.entries(files)) {
+    if (text === null) await Deno.remove(join(root, name));
+    else await write(root, filled({ [name]: text }));
+  }
+  for (const repo of new Set(Object.keys(files).map((f) => f.split("/")[0]))) {
+    const dir = join(root, repo);
+    await git(dir, ["add", "-A"]);
+    await git(dir, ["commit", "-q", "-m", "case"]);
+    await git(dir, ["push", "-q", "origin", "main"]);
   }
 }
 
@@ -217,6 +248,10 @@ for (const c of cases) {
     const log = join(aside, "calls");
     try {
       await setUp(root, c.workspace);
+      await commit(root, c.commit);
+      for (const [dir, ...args] of c.git ?? []) {
+        await git(join(root, dir), args);
+      }
       await write(root, filled(c.setup));
       await link(root, filled(c.setupLinks));
       const before = await snapshot(root);
@@ -253,6 +288,18 @@ for (const c of cases) {
       }
       for (const s of c.stdoutIncludes ?? []) assertStringIncludes(stdout, s);
       for (const s of c.stderrIncludes ?? []) assertStringIncludes(stderr, s);
+      for (const s of c.stderrExcludes ?? []) {
+        assert(!stderr.includes(s), `stderr has ${s}: ${stderr}`);
+      }
+      if (c.failing) {
+        assertEquals(
+          stdout.split("\n").filter((l) => l !== "").map((l) =>
+            l.split("\t")[0]
+          ),
+          c.failing,
+          `failing checks; stderr: ${stderr}`,
+        );
+      }
       assertEquals(
         await snapshot(root),
         { ...before, ...await expectedFiles(c) },

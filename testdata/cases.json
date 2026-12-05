@@ -3097,5 +3097,1303 @@
       "handoff new SLUG",
       "STATE.md"
     ]
+  },
+  {
+    "name": "help lists release check",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "release"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "release check",
+      "version-file",
+      "committed"
+    ]
+  },
+  {
+    "name": "release check: a consistent project",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "stderrIncludes": [
+      "0 failed"
+    ]
+  },
+  {
+    "name": "release check: as JSON",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good",
+      "--json"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "json": "check.json"
+  },
+  {
+    "name": "release check: the project of the current directory",
+    "workspace": "check",
+    "cwd": "good",
+    "args": [
+      "release",
+      "check"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": []
+  },
+  {
+    "name": "release check: needs NAME outside a project",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check"
+    ],
+    "exit": 2,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "stderrIncludes": [
+      "release check needs NAME"
+    ]
+  },
+  {
+    "name": "release check: one project at a time",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good",
+      "loose"
+    ],
+    "exit": 2,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "stderrIncludes": [
+      "too many arguments for release check"
+    ]
+  },
+  {
+    "name": "release check: does not write",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good",
+      "--write"
+    ],
+    "exit": 2,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "stderrIncludes": [
+      "--write does not apply to release check"
+    ]
+  },
+  {
+    "name": "release check: unknown project",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "nosuch"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "stderrIncludes": [
+      "no project named nosuch"
+    ]
+  },
+  {
+    "name": "release check: project not cloned",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "ghost"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "stderrIncludes": [
+      "ghost is not cloned"
+    ]
+  },
+  {
+    "name": "release check: not a Git repository",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "loose"
+    ],
+    "exit": 66,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "stderrIncludes": [
+      "loose"
+    ]
+  },
+  {
+    "name": "release check: malformed wk.json",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 78,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "setup": {
+      "wk.json": "{"
+    },
+    "stderrIncludes": [
+      "wk.json"
+    ]
+  },
+  {
+    "name": "release check: no codemeta.json",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 66,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": null
+    },
+    "stderrIncludes": [
+      "codemeta.json"
+    ]
+  },
+  {
+    "name": "release check: malformed codemeta.json",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 65,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{"
+    },
+    "stderrIncludes": [
+      "codemeta.json"
+    ]
+  },
+  {
+    "name": "release check: no version",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fdx >= 1.0.0\"\n  ]\n}\n"
+    },
+    "stdoutIncludes": [
+      "version\t"
+    ]
+  },
+  {
+    "name": "release check: stale version.go",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/version.go": "package good\n\nconst (\n\t// Version number of release\n\tVersion = \"0.0.1\"\n)\n"
+    },
+    "failing": [
+      "version-file"
+    ],
+    "stdoutIncludes": [
+      "version.go",
+      "0.0.1"
+    ]
+  },
+  {
+    "name": "release check: go.mod without version.go",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/version.go": null
+    },
+    "failing": [
+      "version-file"
+    ],
+    "stdoutIncludes": [
+      "version.go"
+    ]
+  },
+  {
+    "name": "release check: a Deno project",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git"
+    ],
+    "commit": {
+      "good/go.mod": null,
+      "good/version.go": null,
+      "good/deno.json": "{}\n",
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"TypeScript\"\n  ],\n  \"softwareRequirements\": []\n}\n",
+      "good/version.ts": "export const version: string = \"0.0.2\",\n  releaseDate: string = \"2026-01-01\";\n"
+    },
+    "failing": []
+  },
+  {
+    "name": "release check: stale version.ts",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git"
+    ],
+    "commit": {
+      "good/go.mod": null,
+      "good/version.go": null,
+      "good/deno.json": "{}\n",
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"TypeScript\"\n  ],\n  \"softwareRequirements\": []\n}\n",
+      "good/version.ts": "export const version: string = \"0.0.1\",\n  releaseDate: string = \"2026-01-01\";\n"
+    },
+    "failing": [
+      "version-file"
+    ],
+    "stdoutIncludes": [
+      "version.ts"
+    ]
+  },
+  {
+    "name": "release check: deno.json without version.ts",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git"
+    ],
+    "commit": {
+      "good/go.mod": null,
+      "good/version.go": null,
+      "good/deno.json": "{}\n",
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"TypeScript\"\n  ],\n  \"softwareRequirements\": []\n}\n"
+    },
+    "failing": [
+      "version-file"
+    ],
+    "stdoutIncludes": [
+      "version.ts"
+    ]
+  },
+  {
+    "name": "release check: neither Go nor Deno",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git"
+    ],
+    "commit": {
+      "good/go.mod": null,
+      "good/version.go": null,
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"TypeScript\"\n  ],\n  \"softwareRequirements\": []\n}\n"
+    },
+    "failing": []
+  },
+  {
+    "name": "release check: CITATION.cff version",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/CITATION.cff": "cff-version: 1.2.0\ntitle: good\nversion: 0.0.1\ndate-released: {today}\n"
+    },
+    "failing": [
+      "citation"
+    ],
+    "stdoutIncludes": [
+      "CITATION.cff"
+    ]
+  },
+  {
+    "name": "release check: CITATION.cff date",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/CITATION.cff": "cff-version: 1.2.0\ntitle: good\nversion: 0.0.2\ndate-released: 2000-01-01\n"
+    },
+    "failing": [
+      "citation"
+    ],
+    "stdoutIncludes": [
+      "date-released"
+    ]
+  },
+  {
+    "name": "release check: no CITATION.cff",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/CITATION.cff": null
+    },
+    "failing": [
+      "citation"
+    ],
+    "stdoutIncludes": [
+      "CITATION.cff"
+    ]
+  },
+  {
+    "name": "release check: datePublished is not today",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"2000-01-01\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fdx >= 1.0.0\"\n  ]\n}\n",
+      "good/CITATION.cff": "cff-version: 1.2.0\ntitle: good\nversion: 0.0.2\ndate-released: 2000-01-01\n"
+    },
+    "failing": [
+      "date"
+    ],
+    "stdoutIncludes": [
+      "datePublished"
+    ]
+  },
+  {
+    "name": "release check: dateModified is not today",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"2000-01-01\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fdx >= 1.0.0\"\n  ]\n}\n"
+    },
+    "failing": [
+      "date"
+    ],
+    "stdoutIncludes": [
+      "dateModified"
+    ]
+  },
+  {
+    "name": "release check: stale installer.sh",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/installer.sh": "#!/bin/sh\nVERSION=\"0.0.1\"\nif [ \"${PKG_VERSION}\" != \"\" ]; then\n  VERSION=\"${PKG_VERSION}\"\nfi\n"
+    },
+    "failing": [
+      "installer"
+    ],
+    "stdoutIncludes": [
+      "installer.sh"
+    ]
+  },
+  {
+    "name": "release check: stale installer.ps1",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/installer.ps1": "param(\n  [String]$VERSION = \"0.0.1\"\n)\n"
+    },
+    "failing": [
+      "installer"
+    ],
+    "stdoutIncludes": [
+      "installer.ps1"
+    ]
+  },
+  {
+    "name": "release check: no installers",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/installer.sh": null,
+      "good/installer.ps1": null
+    },
+    "failing": []
+  },
+  {
+    "name": "release check: already tagged here",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "tag"
+    ],
+    "git": [
+      [
+        "good",
+        "tag",
+        "v0.0.2"
+      ]
+    ],
+    "stdoutIncludes": [
+      "v0.0.2"
+    ]
+  },
+  {
+    "name": "release check: already tagged on origin",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "tag"
+    ],
+    "git": [
+      [
+        "good",
+        "tag",
+        "v0.0.2"
+      ],
+      [
+        "good",
+        "push",
+        "-q",
+        "origin",
+        "v0.0.2"
+      ],
+      [
+        "good",
+        "tag",
+        "-d",
+        "v0.0.2"
+      ]
+    ],
+    "stdoutIncludes": [
+      "origin"
+    ]
+  },
+  {
+    "name": "release check: no releaseNotes",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fdx >= 1.0.0\"\n  ]\n}\n"
+    },
+    "failing": [
+      "notes"
+    ],
+    "stdoutIncludes": [
+      "releaseNotes"
+    ]
+  },
+  {
+    "name": "release check: releaseNotes of the last tag",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"First.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fdx >= 1.0.0\"\n  ]\n}\n"
+    },
+    "failing": [
+      "notes"
+    ],
+    "stdoutIncludes": [
+      "v0.0.1"
+    ]
+  },
+  {
+    "name": "release check: the last tag is the highest version",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "notes"
+    ],
+    "git": [
+      [
+        "good",
+        "tag",
+        "v0.0.9",
+        "v0.0.1"
+      ],
+      [
+        "good",
+        "tag",
+        "v0.0.10"
+      ]
+    ],
+    "stdoutIncludes": [
+      "v0.0.10"
+    ]
+  },
+  {
+    "name": "release check: never released",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "git": [
+      [
+        "good",
+        "tag",
+        "-d",
+        "v0.0.1"
+      ]
+    ]
+  },
+  {
+    "name": "release check: stale requirement",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/go.mod": "module github.com/me/good\n\ngo 1.27.4\n\nrequire github.com/me/fdx v1.0.5\n"
+    },
+    "failing": [
+      "requirements"
+    ],
+    "stdoutIncludes": [
+      "github.com/me/fdx",
+      "1.0.5"
+    ]
+  },
+  {
+    "name": "release check: unlisted requirement",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\"\n  ]\n}\n"
+    },
+    "failing": [
+      "requirements"
+    ],
+    "stdoutIncludes": [
+      "github.com/me/fdx"
+    ]
+  },
+  {
+    "name": "release check: a module below without codemeta.json",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/sem/go.mod": "module github.com/me/good/sem\n\ngo 1.27.4\n"
+    },
+    "failing": [],
+    "stderrIncludes": [
+      "warning",
+      "good/sem"
+    ]
+  },
+  {
+    "name": "release check: a module below out of step",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/sem/go.mod": "module github.com/me/good/sem\n\ngo 1.27.4\n",
+      "good/sem/codemeta.json": "{\n  \"softwareRequirements\": []\n}\n"
+    },
+    "failing": [
+      "requirements"
+    ],
+    "stdoutIncludes": [
+      "good/sem"
+    ]
+  },
+  {
+    "name": "release check: go directive older than the Go in use",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "go-version"
+    ],
+    "env": {
+      "WK_GOVERSION": "go1.28.0"
+    },
+    "stdoutIncludes": [
+      "1.27.4",
+      "1.28.0"
+    ]
+  },
+  {
+    "name": "release check: go directive newer than the Go in use",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "env": {
+      "WK_GOVERSION": "go1.27.0"
+    }
+  },
+  {
+    "name": "release check: a go directive of two numbers",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/go.mod": "module github.com/me/good\n\ngo 1.28\n\nrequire github.com/me/fdx v1.0.0\n",
+      "good/codemeta.json": "{\n  \"name\": \"good\",\n  \"version\": \"0.0.2\",\n  \"releaseNotes\": \"Second.\",\n  \"dateModified\": \"{today}\",\n  \"datePublished\": \"{today}\",\n  \"programmingLanguage\": [\n    \"Go >= 1.28\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.28\",\n    \"github.com/me/fdx >= 1.0.0\"\n  ]\n}\n"
+    },
+    "failing": [],
+    "env": {
+      "WK_GOVERSION": "go1.28.0"
+    }
+  },
+  {
+    "name": "release check: a module below with another go directive",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/sem/go.mod": "module github.com/me/good/sem\n\ngo 1.27.0\n"
+    },
+    "failing": [
+      "go-version"
+    ],
+    "stdoutIncludes": [
+      "good/sem"
+    ]
+  },
+  {
+    "name": "release check: a development Go",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 69,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "env": {
+      "WK_GOVERSION": "devel go1.28-abc123"
+    },
+    "stderrIncludes": [
+      "go"
+    ]
+  },
+  {
+    "name": "release check: no go program",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 69,
+    "tools": [
+      "git"
+    ],
+    "failing": [],
+    "stderrIncludes": [
+      "go"
+    ]
+  },
+  {
+    "name": "release check: uncommitted changes",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "committed"
+    ],
+    "setup": {
+      "good/.gitignore": "bin/\ndist/\n"
+    },
+    "stdoutIncludes": [
+      ".gitignore"
+    ]
+  },
+  {
+    "name": "release check: untracked files are a warning",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "setup": {
+      "good/notes.txt": "n\n"
+    },
+    "stderrIncludes": [
+      "warning",
+      "notes.txt"
+    ]
+  },
+  {
+    "name": "release check: ignored files are not mentioned",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "setup": {
+      "good/bin/prog": "x\n"
+    },
+    "stderrExcludes": [
+      "warning",
+      "bin/prog"
+    ]
+  },
+  {
+    "name": "release check: not pushed",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "committed"
+    ],
+    "git": [
+      [
+        "good",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "three"
+      ]
+    ]
+  },
+  {
+    "name": "release check: behind origin",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "committed"
+    ],
+    "git": [
+      [
+        "good",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "three"
+      ],
+      [
+        "good",
+        "push",
+        "-q",
+        "origin",
+        "main"
+      ],
+      [
+        "good",
+        "reset",
+        "-q",
+        "--hard",
+        "HEAD~1"
+      ]
+    ]
+  },
+  {
+    "name": "release check: detached HEAD",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "committed"
+    ],
+    "git": [
+      [
+        "good",
+        "checkout",
+        "-q",
+        "--detach"
+      ]
+    ]
+  },
+  {
+    "name": "release check: no origin",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [
+      "committed"
+    ],
+    "git": [
+      [
+        "good",
+        "remote",
+        "remove",
+        "origin"
+      ]
+    ],
+    "stdoutIncludes": [
+      "origin"
+    ]
+  },
+  {
+    "name": "release check: origin cannot be reached",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 69,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "failing": [],
+    "git": [
+      [
+        "good",
+        "remote",
+        "set-url",
+        "origin",
+        "../.remotes/gone.git"
+      ]
+    ],
+    "stderrIncludes": [
+      "origin"
+    ]
+  },
+  {
+    "name": "release check: every check runs",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/version.go": "package good\n\nconst (\n\t// Version number of release\n\tVersion = \"0.0.1\"\n)\n",
+      "good/installer.sh": "#!/bin/sh\nVERSION=\"0.0.1\"\nif [ \"${PKG_VERSION}\" != \"\" ]; then\n  VERSION=\"${PKG_VERSION}\"\nfi\n"
+    },
+    "failing": [
+      "version-file",
+      "installer"
+    ],
+    "stderrIncludes": [
+      "2 failed"
+    ]
+  },
+  {
+    "name": "release check: a failed check beside one that cannot run",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 69,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/CITATION.cff": "cff-version: 1.2.0\ntitle: good\nversion: 0.0.1\ndate-released: {today}\n"
+    },
+    "failing": [
+      "citation"
+    ],
+    "git": [
+      [
+        "good",
+        "remote",
+        "set-url",
+        "origin",
+        "../.remotes/gone.git"
+      ]
+    ]
+  },
+  {
+    "name": "release check: a failure as JSON",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good",
+      "-j"
+    ],
+    "exit": 1,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/installer.sh": "#!/bin/sh\nVERSION=\"0.0.1\"\nif [ \"${PKG_VERSION}\" != \"\" ]; then\n  VERSION=\"${PKG_VERSION}\"\nfi\n"
+    },
+    "stdoutIncludes": [
+      "\"check\": \"installer\"",
+      "\"result\": \"failed\"",
+      "\"message\""
+    ]
   }
 ]

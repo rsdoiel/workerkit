@@ -1,0 +1,52 @@
+{
+  "project": "good",
+  "version": "0.0.2",
+  "checks": [
+    {
+      "check": "version",
+      "result": "ok"
+    },
+    {
+      "check": "version-file",
+      "result": "ok"
+    },
+    {
+      "check": "citation",
+      "result": "ok"
+    },
+    {
+      "check": "date",
+      "result": "ok"
+    },
+    {
+      "check": "installer",
+      "result": "ok"
+    },
+    {
+      "check": "tag",
+      "result": "ok"
+    },
+    {
+      "check": "notes",
+      "result": "ok"
+    },
+    {
+      "check": "requirements",
+      "result": "ok"
+    },
+    {
+      "check": "go-version",
+      "result": "ok"
+    },
+    {
+      "check": "committed",
+      "result": "ok"
+    }
+  ],
+  "counts": {
+    "checks": 10,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  }
+}
