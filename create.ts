@@ -120,11 +120,14 @@ async function tool(dir: string, program: string, args: string[]) {
       stdin: "null",
     }).output();
     const decode = (b: Uint8Array) => new TextDecoder().decode(b);
-    const errors = decode(out.stderr).trim().split("\n");
+    const last = decode(out.stderr).trim().split("\n").at(-1)!;
     return {
       code: out.code,
       stdout: decode(out.stdout),
-      reason: errors.at(-1) || `exit ${out.code}`,
+      // Callers put the program's name in front.
+      reason: (last.startsWith(`${program}: `)
+        ? last.slice(program.length + 2)
+        : last) || `exit ${out.code}`,
     };
   } catch (err) {
     if (
@@ -166,6 +169,8 @@ type Plan = {
   module: string;
   /** Present for the cli kind. */
   program?: Program;
+  /** Whether the knowledge base already has the project. */
+  known: boolean;
 };
 
 /** checkSource refuses Go sources that the files to be written would not fit,
@@ -274,7 +279,11 @@ async function check(
   const asked = await tool(w.root, "go", ["env", "GOVERSION"]);
   goVersion = asked.stdout.match(/^go(\d[\w.]*)/)?.[1] ?? "";
   if (goVersion === "") throw unavailable(`go: ${asked.reason}`);
-  return { w, name, description, config, goVersion, list, ...source };
+  // Reading the project also shows that there is a knowledge base to add to.
+  const shown = await tool(w.root, "kb", ["project", "show", name]);
+  if (shown.code > 1) throw unavailable(`kb: ${shown.reason}`);
+  const known = shown.code === 0;
+  return { w, name, description, config, goVersion, list, known, ...source };
 }
 
 function today(): string {
@@ -408,10 +417,8 @@ async function apply(p: Plan, items: Item[]): Promise<void> {
     done(`${name}/${f}`, missing.includes(f) ? "created" : "kept");
   }
 
-  const shown = await tool(w.root, "kb", ["project", "show", name]);
-  if (shown.code === 0) done(`kb:${name}`, "kept");
+  if (p.known) done(`kb:${name}`, "kept");
   else {
-    if (shown.code !== 1) throw unavailable(`kb: ${shown.reason}`);
     const added = await tool(w.root, "kb", [
       "project",
       "add",
