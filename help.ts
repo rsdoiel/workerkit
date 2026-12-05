@@ -54,6 +54,9 @@ deps check [NAME...]
 release order
 : the Go modules that need a release, in order
 
+release check [NAME]
+: where a project is not consistent for release
+
 codemeta sync [NAME...] [--write]
 : bring codemeta.json into step with go.mod
 
@@ -102,7 +105,7 @@ immediately below it.
 : no project or repository of that name; no URL to clone; a repository that
   has diverged or whose local changes are in the way; a directory that is not
   ignored, a stale requirement, or a codemeta.json out of step, without
-  --write
+  --write; a failed release check
 
 2
 : bad command line, or unknown help topic
@@ -117,7 +120,8 @@ immediately below it.
   repository at the workspace root
 
 69
-: git is not available, or a remote could not be reached
+: git is not available, a remote could not be reached, or go cannot be run
+  or reports no release version
 
 70
 : an unclassified error
@@ -273,6 +277,8 @@ wk release — releasing Go modules
 
 wk release order
 
+wk release check [NAME]
+
 # DESCRIPTION
 
 release order writes, as Markdown, the modules that need a release, ordered so
@@ -284,6 +290,49 @@ modules of one stage are independent. Modules never released are named apart.
 Tags are read from the local clones, so fetch them first if releases were made
 elsewhere. The go.mod compared is the one in the working tree. Nothing is
 changed.
+
+release check says whether a listed, cloned project is consistent for
+release; without NAME, the one containing the current directory. It writes
+nothing, and asks origin about the tag and the branch. The version meant is
+that of codemeta.json. Every check is run:
+
+version
+: codemeta.json has a version
+
+version-file
+: version.go and version.ts carry it; go.mod needs version.go, and deno.json
+  needs version.ts
+
+citation
+: CITATION.cff carries the version, and datePublished as date-released
+
+date
+: datePublished and dateModified are today
+
+installer
+: installer.sh and installer.ps1, where present, carry the version
+
+tag
+: the version is not yet tagged here or on origin
+
+notes
+: releaseNotes is written, and differs from that at the highest v* tag
+
+requirements
+: codemeta sync would report no difference
+
+go-version
+: go.mod's go line is not older than the Go in use, and modules one level
+  below state the same
+
+committed
+: tracked files have no uncommitted changes, and HEAD is the tip of the same
+  branch on origin. Untracked files that are not ignored are warned about
+
+It prints a tab-separated check and message for each failure; --json lists
+every check as ok, failed, skipped (it does not apply) or error (it could not
+be run). The exit status is 1 if a check fails. When one cannot be run, the
+others still are, and the status is that of the error.
 `;
 
 const codemeta = `# NAME
@@ -352,7 +401,7 @@ deps
 : stale requirements on your own Go modules
 
 release
-: the order in which to release Go modules
+: whether a project can be released, and in which order Go modules are
 
 codemeta
 : keeping codemeta.json in step with go.mod

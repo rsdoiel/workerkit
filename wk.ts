@@ -1,6 +1,7 @@
 // wk.ts is the entry point of the wk command: the command table, option
 // parsing and output.
 import { join } from "@std/path";
+import { releaseCheck } from "./check.ts";
 import { codemetaSync } from "./codemeta.ts";
 import { projectCreate } from "./create.ts";
 import { depsCheck } from "./deps.ts";
@@ -236,6 +237,7 @@ const commands: Command[] = [
   },
   { noun: "deps", verb: "check", maxArgs: Infinity, run: depsCheck },
   { noun: "release", verb: "order", maxArgs: 0, run: releaseOrder },
+  { noun: "release", verb: "check", maxArgs: 1, run: releaseCheck },
   { noun: "handoff", verb: "new", maxArgs: 2, run: handoffNew },
   {
     noun: "codemeta",

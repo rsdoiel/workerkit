@@ -56,8 +56,22 @@ export async function selectProjects(
 }
 
 /** moduleDirs lists the directories of a project that hold go.mod: its root,
- * then those immediately below, sorted. */
-async function moduleDirs(root: string, project: string): Promise<string[]> {
+ * then those immediately below, sorted.
+ *
+ * Parameters:
+ *   root (string) — the workspace root
+ *   project (string) — a project directory
+ *
+ * Returns:
+ *   Promise<string[]> — directories relative to the root
+ *
+ * Example:
+ *   await moduleDirs(w.root, "knowledge"); // ["knowledge", "knowledge/semantic"]
+ */
+export async function moduleDirs(
+  root: string,
+  project: string,
+): Promise<string[]> {
   const below: string[] = [];
   for await (const e of Deno.readDir(join(root, project))) {
     if (e.isDirectory && !e.name.startsWith(".") && !skipped.has(e.name)) {
