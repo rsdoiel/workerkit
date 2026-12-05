@@ -4459,5 +4459,94 @@
       "\"result\": \"failed\"",
       "\"message\""
     ]
+  },
+  {
+    "name": "create resumes after a failure before main.go",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli",
+      "--description",
+      "A thing that frobs."
+    ],
+    "setupLinks": {
+      "frob/cmd": "nowhere"
+    },
+    "first": {
+      "exit": 74,
+      "stdout": "create-cli-halfway.txt",
+      "stderrIncludes": [
+        "frob/cmd"
+      ],
+      "remove": [
+        "frob/cmd"
+      ],
+      "write": {
+        "frob/internal/cli/cli.go": "// edited between the runs\n"
+      }
+    },
+    "exit": 0,
+    "stdout": "create-cli-resumed.txt",
+    "created": "create-cli",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create resumes after a failure between cli.go and its test",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli",
+      "--description",
+      "A thing that frobs."
+    ],
+    "setupLinks": {
+      "frob/cmd": "nowhere"
+    },
+    "first": {
+      "exit": 74,
+      "stdout": "create-cli-halfway.txt",
+      "stderrIncludes": [
+        "frob/cmd"
+      ],
+      "remove": [
+        "frob/cmd",
+        "frob/internal/cli/cli_test.go"
+      ],
+      "write": {
+        "frob/internal/cli/cli.go": "// edited between the runs\n"
+      }
+    },
+    "exit": 0,
+    "stdout": "create-cli-resumed-test.txt",
+    "created": "create-cli",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
   }
 ]

@@ -1,0 +1,12 @@
+frob/	kept
+frob/.git	created
+.gitignore	updated
+frob/codemeta.json	created
+frob/LICENSE	created
+frob/README.md	created
+frob/.gitignore	created
+frob/go.mod	created
+frob/frob.go	created
+frob/frob_test.go	created
+frob/internal/cli/cli.go	created
+frob/internal/cli/cli_test.go	created

@@ -40,6 +40,16 @@ type Case = {
   links?: Record<string, string>;
   /** Paths that must not exist afterwards. */
   absent?: string[];
+  /** A run of the same command before the one checked, expected to fail, and
+   * what is then removed from and written to the workspace. Files written here
+   * must survive the checked run. */
+  first?: {
+    exit: number;
+    stdout: string;
+    stderrIncludes: string[];
+    remove: string[];
+    write?: Record<string, string>;
+  };
   /** The origin URL expected in each named repository. */
   origins?: Record<string, string>;
   /** The programs on PATH, git being the real one and the others stand-ins
@@ -269,14 +279,42 @@ for (const c of cases) {
         await Deno.mkdir(bin);
         env.PATH = await onPath(bin, c.tools);
       }
-      const out = await new Deno.Command(program, {
-        args,
-        cwd: join(root, c.cwd),
-        env,
-      }).output();
-      const stdout = new TextDecoder().decode(out.stdout);
-      const stderr = new TextDecoder().decode(out.stderr);
-      assertEquals(out.code, c.exit, `exit code; stderr: ${stderr}`);
+      const run = async () => {
+        const out = await new Deno.Command(program, {
+          args,
+          cwd: join(root, c.cwd),
+          env,
+        }).output();
+        const decode = (b: Uint8Array) => new TextDecoder().decode(b);
+        return {
+          code: out.code,
+          stdout: decode(out.stdout),
+          stderr: decode(out.stderr),
+        };
+      };
+      if (c.first) {
+        const failed = await run();
+        assertEquals(
+          failed.code,
+          c.first.exit,
+          `first exit code; stderr: ${failed.stderr}`,
+        );
+        assertEquals(
+          failed.stdout,
+          fill(await read(join("expected", c.first.stdout))),
+        );
+        for (const s of c.first.stderrIncludes) {
+          assertStringIncludes(failed.stderr, s);
+        }
+        for (const path of c.first.remove) {
+          await Deno.remove(join(root, path));
+          delete before[path];
+          delete linksBefore[path];
+        }
+        await write(root, c.first.write);
+      }
+      const { code, stdout, stderr } = await run();
+      assertEquals(code, c.exit, `exit code; stderr: ${stderr}`);
       if (c.stdout) {
         assertEquals(stdout, fill(await read(join("expected", c.stdout))));
       }
@@ -302,7 +340,7 @@ for (const c of cases) {
       }
       assertEquals(
         await snapshot(root),
-        { ...before, ...await expectedFiles(c) },
+        { ...before, ...await expectedFiles(c), ...c.first?.write },
         "files after wk",
       );
       assertEquals(
