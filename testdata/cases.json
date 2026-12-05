@@ -1447,8 +1447,8 @@
     "stdout": "create-frob.txt",
     "created": "create-frob",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "branches": {
@@ -1478,8 +1478,8 @@
     "stdout": "create-frob.txt",
     "created": "create-frob",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "tools": [
@@ -1506,8 +1506,8 @@
     "json": "create-frob.json",
     "created": "create-frob",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "tools": [
@@ -1535,8 +1535,8 @@
     "exit": 0,
     "created": "create-section",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "tools": [
@@ -1563,8 +1563,8 @@
     "stdout": "create-bare.txt",
     "created": "create-bare",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob Reads a | b."
     ],
     "tools": [
@@ -1589,8 +1589,8 @@
     "stdout": "create-adopt.txt",
     "created": "create-adopt",
     "calls": [
-      "./old: cmt codemeta.json version.go CITATION.cff",
-      ".: kb project show old"
+      ".: kb project show old",
+      "./old: cmt codemeta.json version.go CITATION.cff"
     ],
     "absent": [
       "old/old.go",
@@ -1622,8 +1622,9 @@
     "exit": 69,
     "created": "create-fail",
     "calls": [
+      ".: kb project show frob",
       "./frob: cmt codemeta.json version.go CITATION.cff",
-      ".: kb project show frob"
+      ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "stderrIncludes": [
       "database is locked"
@@ -2327,8 +2328,8 @@
     "stdout": "create-cli.txt",
     "created": "create-cli",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "tools": [
@@ -4493,8 +4494,9 @@
     "stdout": "create-cli-resumed.txt",
     "created": "create-cli",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "tools": [
@@ -4538,8 +4540,9 @@
     "stdout": "create-cli-resumed-test.txt",
     "created": "create-cli",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
     ],
     "tools": [
@@ -4579,10 +4582,44 @@
     "stdout": "create-frob-resumed.txt",
     "created": "create-frob",
     "calls": [
-      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
       "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project show frob",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
       ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create writes nothing without a knowledge base",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "setup": {
+      ".kb-missing": ""
+    },
+    "exit": 69,
+    "stderrIncludes": [
+      "wk: kb: no knowledge.db here"
+    ],
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "absent": [
+      "frob"
     ],
     "tools": [
       "git",
