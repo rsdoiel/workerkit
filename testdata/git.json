@@ -2092,5 +2092,215 @@
         ]
       ]
     }
+  ],
+  "addcli": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "othermod": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "ownprog": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "owncli": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "rootmain": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "badgomod": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "ownmain": [
+    {
+      "dir": "frob",
+      "before": {
+        ".gitignore": "bin/\ndist/\nman/\ntestout/\n*~\n*#\n*.swp\n*.tmp\n*.bak\n.env\n*.env\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.log\n\n# added by wk repo ignore\n/frob\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
   ]
 }

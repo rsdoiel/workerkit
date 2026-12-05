@@ -1,0 +1,16 @@
+frob/	kept
+frob/.git	kept
+.gitignore	kept
+frob/codemeta.json	kept
+frob/LICENSE	kept
+frob/README.md	kept
+frob/.gitignore	kept
+frob/go.mod	kept
+frob/frob.go	kept
+frob/frob_test.go	kept
+frob/version.go	kept
+frob/CITATION.cff	kept
+kb:frob	kept
+agents/projects/frob/notes/overview.md	kept
+agents/projects/index.md	kept
+Experiments.md	kept

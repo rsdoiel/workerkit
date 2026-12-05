@@ -2289,5 +2289,234 @@
     "absent": [
       "frob"
     ]
+  },
+  {
+    "name": "help lists the cli kind",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "project"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "module|cli",
+      "cmd/NAME"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create a Go program",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli",
+      "--description",
+      "A thing that frobs."
+    ],
+    "exit": 0,
+    "stdout": "create-cli.txt",
+    "created": "create-cli",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "add a program to a module",
+    "workspace": "addcli",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 0,
+    "stdout": "create-addcli.txt",
+    "created": "create-addcli",
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "a program imports the module go.mod names",
+    "workspace": "othermod",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 0,
+    "created": "create-othermod",
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "a program of another layout is left alone",
+    "workspace": "ownprog",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 0,
+    "stdout": "create-ownprog.txt",
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "absent": [
+      "frob/cmd/frob/main.go",
+      "frob/internal/cli/cli.go"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "a command package of another hand is left alone",
+    "workspace": "owncli",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 0,
+    "stdout": "create-ownprog.txt",
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "absent": [
+      "frob/cmd",
+      "frob/internal/cli/cli.go"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "cli refuses a root that is a program",
+    "workspace": "rootmain",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 1,
+    "calls": [],
+    "stderrIncludes": [
+      "package main"
+    ],
+    "absent": [
+      "frob/cmd/frob/main.go",
+      "frob/internal/cli/cli.go"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "cli refuses a go.mod without a module",
+    "workspace": "badgomod",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 65,
+    "calls": [],
+    "stderrIncludes": [
+      "no module line"
+    ],
+    "absent": [
+      "frob/cmd/frob/main.go",
+      "frob/internal/cli/cli.go"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "a main.go of another hand gets no unused package",
+    "workspace": "ownmain",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 0,
+    "stdout": "create-ownmain.txt",
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "absent": [
+      "frob/internal"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
   }
 ]

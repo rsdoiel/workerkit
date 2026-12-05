@@ -1,0 +1,29 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "type": "SoftwareSourceCode",
+  "name": "frob",
+  "description": "A thing that frobs.",
+  "codeRepository": "https://github.com/me/frob",
+  "issueTracker": "https://github.com/me/frob/issues",
+  "author": [
+    {
+      "id": "https://orcid.org/0000-0000-0000-0000",
+      "type": "Person",
+      "givenName": "A.",
+      "familyName": "Author"
+    }
+  ],
+  "license": "https://example.org/license.txt",
+  "copyrightHolder": "A. Author",
+  "copyrightYear": {year},
+  "dateCreated": "{today}",
+  "dateModified": "{today}",
+  "version": "0.0.0",
+  "developmentStatus": "concept",
+  "programmingLanguage": [
+    "Go >= 1.27.4"
+  ],
+  "softwareRequirements": [
+    "Go >= 1.27.4"
+  ]
+}

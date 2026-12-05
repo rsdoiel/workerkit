@@ -1,0 +1,4 @@
+*.log
+
+# added by wk repo ignore
+/frob

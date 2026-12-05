@@ -1,6 +1,6 @@
 // create_test.ts builds and tests a project made by wk with the real go and
 // cmt, so that a template cannot rot unnoticed. kb is a stand-in.
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@std/assert";
 import { fromFileUrl, join, resolve } from "@std/path";
 
 const here = fromFileUrl(new URL(".", import.meta.url));
@@ -21,7 +21,11 @@ async function run(
   return decode(out.stdout);
 }
 
-Deno.test("a created Go module vets, tests and is formatted", async () => {
+/** created makes a project with wk and the real tools, then hands over. */
+async function created(
+  kind: string,
+  then: (project: string, go: Record<string, string>) => Promise<void>,
+) {
   const root = await Deno.makeTempDir();
   const bin = await Deno.makeTempDir();
   try {
@@ -64,7 +68,7 @@ Deno.test("a created Go module vets, tests and is formatted", async () => {
         "create",
         "frob",
         "go",
-        "module",
+        kind,
         "--description",
         'Frobs "things" {fast}.',
       ],
@@ -76,15 +80,47 @@ Deno.test("a created Go module vets, tests and is formatted", async () => {
     );
     const project = join(root, "frob");
     const go = { GOTOOLCHAIN: "local", GOFLAGS: "-mod=mod", GOWORK: "off" };
-    await run("go", ["vet", "./..."], project, go);
-    await run("go", ["test", "./..."], project, go);
-    // version.go is written by cmt, which does not format it.
-    assertEquals(
-      await run("gofmt", ["-l", "frob.go", "frob_test.go"], project),
-      "",
-    );
+    await then(project, go);
   } finally {
     await Deno.remove(root, { recursive: true });
     await Deno.remove(bin, { recursive: true });
   }
+}
+
+/** checked vets, tests and format-checks a created project. */
+async function checked(
+  project: string,
+  go: Record<string, string>,
+  files: string[],
+) {
+  await run("go", ["vet", "./..."], project, go);
+  await run("go", ["test", "./..."], project, go);
+  // version.go is written by cmt, which does not format it.
+  assertEquals(await run("gofmt", ["-l", ...files], project), "");
+}
+
+Deno.test("a created Go module vets, tests and is formatted", async () => {
+  await created("module", async (project, go) => {
+    await checked(project, go, ["frob.go", "frob_test.go"]);
+  });
+});
+
+Deno.test("a created Go program builds, runs and passes its tests", async () => {
+  await created("cli", async (project, go) => {
+    await checked(project, go, ["frob.go", "frob_test.go", "cmd", "internal"]);
+    await run("go", ["build", "-o", "bin/frob", "./cmd/frob"], project, go);
+    const frob = join(project, "bin", "frob");
+    assertStringIncludes(await run(frob, ["--version"], project), "frob 0.0.0");
+    assertStringIncludes(
+      await run(frob, ["--help"], project),
+      'Frobs "things" {fast}.',
+    );
+    assertStringIncludes(await run(frob, ["-l"], project), "LICENSE TEXT");
+    const bad = await new Deno.Command(frob, { args: ["--bogus"] }).output();
+    assertEquals(bad.code, 2);
+    assertEquals(
+      new TextDecoder().decode(bad.stderr),
+      "frob: unknown option --bogus\n",
+    );
+  });
 });
