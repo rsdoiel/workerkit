@@ -1,0 +1,68 @@
+{
+  "repositories": [
+    {
+      "name": ".",
+      "state": "clean",
+      "branch": "main",
+      "ahead": null,
+      "behind": null,
+      "kind": "workspace"
+    },
+    {
+      "name": "alpha",
+      "state": "clean",
+      "branch": "main",
+      "ahead": 1,
+      "behind": 0,
+      "kind": "project"
+    },
+    {
+      "name": "beta",
+      "state": "dirty",
+      "branch": "main",
+      "ahead": null,
+      "behind": null,
+      "kind": "project"
+    },
+    {
+      "name": "gamma",
+      "state": "not-git",
+      "branch": null,
+      "ahead": null,
+      "behind": null,
+      "kind": "project"
+    },
+    {
+      "name": "delta",
+      "state": "missing",
+      "branch": null,
+      "ahead": null,
+      "behind": null,
+      "kind": "project"
+    },
+    {
+      "name": "Forks/fork",
+      "state": "clean",
+      "branch": "main",
+      "ahead": null,
+      "behind": null,
+      "kind": "unlisted"
+    },
+    {
+      "name": "alpha/inner",
+      "state": "clean",
+      "branch": "main",
+      "ahead": null,
+      "behind": null,
+      "kind": "unlisted"
+    },
+    {
+      "name": "extras/tool",
+      "state": "dirty",
+      "branch": "main",
+      "ahead": null,
+      "behind": null,
+      "kind": "unlisted"
+    }
+  ]
+}

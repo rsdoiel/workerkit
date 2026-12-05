@@ -1,0 +1,9 @@
+name: zed
+section: List of projects
+url: https://github.com/otherorg/zed
+directory: zed
+version: 2.0.0
+status: active
+languages: Python
+records: -
+description: A project in a workspace that uses Projects.md.

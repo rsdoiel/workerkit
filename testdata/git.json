@@ -1,0 +1,293 @@
+{
+  "lab": [
+    {
+      "dir": "alpha/inner",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        "readme.txt": "a repository\n"
+      }
+    },
+    {
+      "dir": "alpha",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "init",
+          "-q",
+          "--bare",
+          "../.remotes/alpha.git"
+        ],
+        [
+          "remote",
+          "add",
+          "origin",
+          "../.remotes/alpha.git"
+        ],
+        [
+          "push",
+          "-q",
+          "-u",
+          "origin",
+          "main"
+        ],
+        [
+          "commit",
+          "-q",
+          "--allow-empty",
+          "-m",
+          "two"
+        ]
+      ],
+      "before": {
+        ".gitignore": "/inner/\n"
+      }
+    },
+    {
+      "dir": "beta",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "after": {
+        "untracked.txt": "new\n"
+      }
+    },
+    {
+      "dir": "extras/tool",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        "readme.txt": "a repository\n"
+      },
+      "after": {
+        "untracked.txt": "new\n"
+      }
+    },
+    {
+      "dir": "Forks/fork",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        "readme.txt": "a repository\n"
+      }
+    },
+    {
+      "dir": "Reference/other",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        "readme.txt": "a repository\n"
+      }
+    },
+    {
+      "dir": "tmp/scratch",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        "readme.txt": "a repository\n"
+      }
+    },
+    {
+      "dir": "deep/two/three/four",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        "readme.txt": "a repository\n"
+      }
+    },
+    {
+      "dir": ".",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ],
+      "before": {
+        ".gitignore": "/.remotes/\n/Forks/\n/Reference/\n/alpha/\n/beta/\n/deep/\n/extras/\n/tmp/\n"
+      }
+    }
+  ],
+  "damaged": [
+    {
+      "dir": ".",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    },
+    {
+      "dir": "bad",
+      "steps": [],
+      "before": {
+        ".git/keep": ""
+      }
+    },
+    {
+      "dir": "good",
+      "before": {
+        "readme.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    }
+  ]
+}

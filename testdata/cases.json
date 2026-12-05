@@ -1,0 +1,494 @@
+[
+  {
+    "name": "help",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "--help"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "project list",
+      "project show",
+      "repo status",
+      "EXIT STATUS"
+    ]
+  },
+  {
+    "name": "version",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "--version"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "wk 0.0.0"
+    ]
+  },
+  {
+    "name": "license",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "--license"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "GNU AFFERO"
+    ]
+  },
+  {
+    "name": "no arguments is a usage error",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [],
+    "exit": 2,
+    "stderrIncludes": [
+      "wk: "
+    ]
+  },
+  {
+    "name": "unknown verb",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "frob"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "frob"
+    ]
+  },
+  {
+    "name": "missing sub-verb",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "wk: "
+    ]
+  },
+  {
+    "name": "unknown sub-verb",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "frob"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "frob"
+    ]
+  },
+  {
+    "name": "unknown option",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list",
+      "--frob"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "--frob"
+    ]
+  },
+  {
+    "name": "extra argument",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list",
+      "alpha"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "wk: "
+    ]
+  },
+  {
+    "name": "no workspace",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list"
+    ],
+    "exit": 66,
+    "stderrIncludes": [
+      "Experiments.md",
+      "Projects.md"
+    ]
+  },
+  {
+    "name": "list",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list"
+    ],
+    "exit": 0,
+    "stdout": "list-lab.txt"
+  },
+  {
+    "name": "list from deep inside",
+    "workspace": "lab",
+    "cwd": "alpha/sub",
+    "args": [
+      "project",
+      "list"
+    ],
+    "exit": 0,
+    "stdout": "list-lab.txt"
+  },
+  {
+    "name": "list from Projects.md",
+    "workspace": "work",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list"
+    ],
+    "exit": 0,
+    "stdout": "list-work.txt"
+  },
+  {
+    "name": "list as JSON",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list",
+      "--json"
+    ],
+    "exit": 0,
+    "json": "list-lab.json"
+  },
+  {
+    "name": "list ignores malformed codemeta",
+    "workspace": "broken",
+    "cwd": ".",
+    "args": [
+      "project",
+      "list"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "bad"
+    ]
+  },
+  {
+    "name": "show",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "alpha"
+    ],
+    "exit": 0,
+    "stdout": "show-alpha.txt"
+  },
+  {
+    "name": "show unlinked, no codemeta",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "gamma"
+    ],
+    "exit": 0,
+    "stdout": "show-gamma.txt"
+  },
+  {
+    "name": "show not cloned",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "delta"
+    ],
+    "exit": 0,
+    "stdout": "show-delta.txt"
+  },
+  {
+    "name": "show from Projects.md",
+    "workspace": "work",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "zed"
+    ],
+    "exit": 0,
+    "stdout": "show-zed.txt"
+  },
+  {
+    "name": "show current project",
+    "workspace": "lab",
+    "cwd": "alpha/sub",
+    "args": [
+      "project",
+      "show"
+    ],
+    "exit": 0,
+    "stdout": "show-alpha.txt"
+  },
+  {
+    "name": "show without a name at the root",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "NAME"
+    ]
+  },
+  {
+    "name": "show as JSON",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "alpha",
+      "-j"
+    ],
+    "exit": 0,
+    "json": "show-alpha.json"
+  },
+  {
+    "name": "show string programmingLanguage",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "beta",
+      "--json"
+    ],
+    "exit": 0,
+    "json": "show-beta.json"
+  },
+  {
+    "name": "show unknown project",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "nosuch"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "no project named nosuch"
+    ]
+  },
+  {
+    "name": "show unknown project as JSON",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "nosuch",
+      "--json"
+    ],
+    "exit": 1,
+    "json": "error-no-project.json",
+    "stderrIncludes": [
+      "nosuch"
+    ]
+  },
+  {
+    "name": "show malformed codemeta",
+    "workspace": "broken",
+    "cwd": ".",
+    "args": [
+      "project",
+      "show",
+      "bad"
+    ],
+    "exit": 65,
+    "stderrIncludes": [
+      "codemeta.json"
+    ]
+  },
+  {
+    "name": "status",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status"
+    ],
+    "exit": 0,
+    "stdout": "status-lab.txt"
+  },
+  {
+    "name": "status of one",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status",
+      "beta"
+    ],
+    "exit": 0,
+    "stdout": "status-beta.txt"
+  },
+  {
+    "name": "status as JSON",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status",
+      "--json"
+    ],
+    "exit": 0,
+    "json": "status-lab.json"
+  },
+  {
+    "name": "status of unknown project",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status",
+      "nosuch"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "nosuch"
+    ]
+  },
+  {
+    "name": "help verb",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "project list",
+      "repo status"
+    ]
+  },
+  {
+    "name": "help index",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "index"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "project",
+      "repo"
+    ]
+  },
+  {
+    "name": "help topic",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "repo"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "repo status"
+    ]
+  },
+  {
+    "name": "help unknown topic",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "nosuch"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "nosuch"
+    ]
+  },
+  {
+    "name": "status of the workspace repository",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status",
+      "."
+    ],
+    "exit": 0,
+    "stdout": "status-root.txt"
+  },
+  {
+    "name": "status of an unlisted repository",
+    "workspace": "lab",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status",
+      "extras/tool"
+    ],
+    "exit": 0,
+    "stdout": "status-unlisted.txt"
+  },
+  {
+    "name": "status from deep inside",
+    "workspace": "lab",
+    "cwd": "alpha/sub",
+    "args": [
+      "repo",
+      "status"
+    ],
+    "exit": 0,
+    "stdout": "status-lab.txt"
+  },
+  {
+    "name": "status where the workspace is not a repository",
+    "workspace": "work",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status"
+    ],
+    "exit": 0,
+    "stdout": "status-work.txt"
+  },
+  {
+    "name": "status continues past a damaged repository",
+    "workspace": "damaged",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status"
+    ],
+    "exit": 65,
+    "stdoutIncludes": [
+      "good\tclean\tmain\t-\t-\tproject\n"
+    ],
+    "stderrIncludes": [
+      "wk: bad"
+    ]
+  }
+]

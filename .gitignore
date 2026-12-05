@@ -1,0 +1,12 @@
+*~
+*#
+*.swp
+*.tmp
+*.bak
+.env
+*.env
+*.log
+.harvey
+/bin
+/dist
+/man

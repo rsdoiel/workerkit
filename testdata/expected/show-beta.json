@@ -1,0 +1,15 @@
+{
+  "name": "beta",
+  "section": "Tools",
+  "url": "https://github.com/example/beta",
+  "description": "The second tool, see [alpha](https://github.com/example/alpha).",
+  "directory": "beta",
+  "codemeta": {
+    "version": "0.0.1",
+    "developmentStatus": "concept",
+    "programmingLanguage": [
+      "TypeScript"
+    ]
+  },
+  "records": null
+}

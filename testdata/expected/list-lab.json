@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "alpha",
+      "section": "Tools",
+      "url": "https://github.com/example/alpha",
+      "description": "The first tool.",
+      "directory": "alpha"
+    },
+    {
+      "name": "beta",
+      "section": "Tools",
+      "url": "https://github.com/example/beta",
+      "description": "The second tool, see [alpha](https://github.com/example/alpha).",
+      "directory": "beta"
+    },
+    {
+      "name": "gamma",
+      "section": "Misc",
+      "url": null,
+      "description": "A project listed without a link.",
+      "directory": "gamma"
+    },
+    {
+      "name": "delta",
+      "section": "Misc",
+      "url": "https://github.com/example/delta",
+      "description": "Listed but not cloned.",
+      "directory": null
+    }
+  ]
+}

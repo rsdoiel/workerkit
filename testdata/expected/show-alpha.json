@@ -1,0 +1,15 @@
+{
+  "name": "alpha",
+  "section": "Tools",
+  "url": "https://github.com/example/alpha",
+  "description": "The first tool.",
+  "directory": "alpha",
+  "codemeta": {
+    "version": "1.2.3",
+    "developmentStatus": "active",
+    "programmingLanguage": [
+      "Go >= 1.27"
+    ]
+  },
+  "records": "agents/projects/alpha"
+}

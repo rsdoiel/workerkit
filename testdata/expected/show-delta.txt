@@ -1,0 +1,9 @@
+name: delta
+section: Misc
+url: https://github.com/example/delta
+directory: -
+version: -
+status: -
+languages: -
+records: -
+description: Listed but not cloned.

@@ -1,0 +1,8 @@
+{
+  "name": "alpha",
+  "version": "1.2.3",
+  "developmentStatus": "active",
+  "programmingLanguage": [
+    "Go >= 1.27"
+  ]
+}

@@ -1,0 +1,8 @@
+.	clean	main	-	-	workspace
+alpha	clean	main	1	0	project
+beta	dirty	main	-	-	project
+gamma	not-git	-	-	-	project
+delta	missing	-	-	-	project
+Forks/fork	clean	main	-	-	unlisted
+alpha/inner	clean	main	-	-	unlisted
+extras/tool	dirty	main	-	-	unlisted

@@ -1,0 +1,9 @@
+name: alpha
+section: Tools
+url: https://github.com/example/alpha
+directory: alpha
+version: 1.2.3
+status: active
+languages: Go >= 1.27
+records: agents/projects/alpha
+description: The first tool.

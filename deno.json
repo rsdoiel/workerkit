@@ -1,0 +1,12 @@
+{
+  "tasks": {
+    "test": "deno test --allow-read --allow-write --allow-env --allow-run",
+    "build": "deno compile --allow-read --allow-env --allow-run=git --output bin/wk wk.ts",
+    "version.ts": "cmt codemeta.json version.ts"
+  },
+  "imports": {
+    "@std/assert": "jsr:@std/assert@1",
+    "@std/fs": "jsr:@std/fs@1",
+    "@std/path": "jsr:@std/path@1"
+  }
+}
