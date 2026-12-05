@@ -5,6 +5,7 @@ import { codemetaSync } from "./codemeta.ts";
 import { projectCreate } from "./create.ts";
 import { depsCheck } from "./deps.ts";
 import { asFailure, Failure, negative, usage } from "./errors.ts";
+import { handoffNew } from "./handoff.ts";
 import { topics } from "./help.ts";
 import { addEntries, entry, unignored } from "./ignore.ts";
 import { releaseOrder } from "./release.ts";
@@ -235,6 +236,7 @@ const commands: Command[] = [
   },
   { noun: "deps", verb: "check", maxArgs: Infinity, run: depsCheck },
   { noun: "release", verb: "order", maxArgs: 0, run: releaseOrder },
+  { noun: "handoff", verb: "new", maxArgs: 2, run: handoffNew },
   {
     noun: "codemeta",
     verb: "sync",

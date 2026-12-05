@@ -1,0 +1,2 @@
+agents/projects/gamma/hand-off/{ymd}-next-step.md	kept
+agents/projects/gamma/STATE.md	created

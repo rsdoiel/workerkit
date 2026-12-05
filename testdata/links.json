@@ -1,0 +1,8 @@
+{
+  "handoff": {
+    "agents/projects/alpha/STATE.md": "hand-off/20260101-old.md",
+    "agents/STATE.md": "hand-off/20260102-wide.md",
+    "agents/projects/broken/STATE.md": "20260101-gone.md",
+    "agents/projects/bare/STATE.md": "hand-off/20260101-bare.md"
+  }
+}

@@ -1,0 +1,2 @@
+agents/projects/alpha/hand-off/{ymd}-next-step.md	created
+agents/projects/alpha/STATE.md	updated

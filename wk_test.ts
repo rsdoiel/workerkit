@@ -18,6 +18,13 @@ type Case = {
   stderrIncludes?: string[];
   /** Files the command creates or rewrites, with their new contents. */
   changed?: Record<string, string>;
+  /** Files and symbolic links added to the workspace before the command, and
+   * extra environment; "{today}" is filled in, in paths too. */
+  setup?: Record<string, string>;
+  setupLinks?: Record<string, string>;
+  env?: Record<string, string>;
+  /** Symbolic links the command creates or repoints, with their targets. */
+  links?: Record<string, string>;
   /** Paths that must not exist afterwards. */
   absent?: string[];
   /** The origin URL expected in each named repository. */
@@ -46,6 +53,10 @@ const data = join(here, "testdata");
 const read = (path: string) => Deno.readTextFile(join(data, path));
 const cases: Case[] = JSON.parse(await read("cases.json"));
 const repos: Record<string, Repo[]> = JSON.parse(await read("git.json"));
+/** The symbolic links of each workspace, by path, with their targets. */
+const linked: Record<string, Record<string, string>> = JSON.parse(
+  await read("links.json"),
+);
 
 const gitEnv = {
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -99,6 +110,7 @@ async function write(dir: string, files: Record<string, string> = {}) {
 
 async function setUp(root: string, workspace: string) {
   await copy(join(data, workspace), root, { overwrite: true });
+  await link(root, linked[workspace]);
   for (const repo of repos[workspace] ?? []) {
     const dir = join(root, repo.dir);
     await Deno.mkdir(dir, { recursive: true });
@@ -117,11 +129,35 @@ async function setUp(root: string, workspace: string) {
   }
 }
 
+/** link makes symbolic links below a directory. */
+async function link(dir: string, links: Record<string, string> = {}) {
+  for (const [name, target] of Object.entries(links)) {
+    const path = join(dir, name);
+    await Deno.mkdir(dirname(path), { recursive: true });
+    await Deno.symlink(target, path);
+  }
+}
+
+/** linksIn maps every symbolic link outside .git directories to its target. */
+async function linksIn(root: string): Promise<Record<string, string>> {
+  const links: Record<string, string> = {};
+  for await (const e of walk(root, { skip: [/\/\.git\//] })) {
+    if (e.isSymlink) {
+      links[relative(root, e.path)] = await Deno.readLink(e.path);
+    }
+  }
+  return links;
+}
+
 /** snapshot maps every file outside .git directories to its contents. */
 async function snapshot(root: string): Promise<Record<string, string>> {
   const files: Record<string, string> = {};
   for await (
-    const entry of walk(root, { includeDirs: false, skip: [/\/\.git\//] })
+    const entry of walk(root, {
+      includeDirs: false,
+      includeSymlinks: false,
+      skip: [/\/\.git\//],
+    })
   ) {
     files[relative(root, entry.path)] = await Deno.readTextFile(entry.path);
   }
@@ -136,11 +172,19 @@ function fill(text: string): string {
     two(now.getDate())
   }`;
   return text.replaceAll("{today}", today)
+    .replaceAll("{ymd}", today.replaceAll("-", ""))
     .replaceAll("{year}", String(now.getFullYear()));
 }
 
+/** filled fills in the keys and values of a map of paths. */
+function filled(map: Record<string, string> = {}): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(map).map(([k, v]) => [fill(k), fill(v)]),
+  );
+}
+
 async function expectedFiles(c: Case): Promise<Record<string, string>> {
-  const files: Record<string, string> = { ...c.changed };
+  const files: Record<string, string> = filled(c.changed);
   if (c.created) {
     const tree = join(data, "expected", c.created);
     for await (const e of walk(tree, { includeDirs: false })) {
@@ -173,12 +217,17 @@ for (const c of cases) {
     const log = join(aside, "calls");
     try {
       await setUp(root, c.workspace);
+      await write(root, filled(c.setup));
+      await link(root, filled(c.setupLinks));
       const before = await snapshot(root);
+      const linksBefore = await linksIn(root);
       const [program, args] = command(c.args);
       const env: Record<string, string> = {
         ...gitEnv,
         ...gitHosts(root),
         WK_CALLS: log,
+        USER: "t",
+        ...c.env,
       };
       if (c.tools) {
         const bin = join(aside, "bin");
@@ -194,12 +243,12 @@ for (const c of cases) {
       const stderr = new TextDecoder().decode(out.stderr);
       assertEquals(out.code, c.exit, `exit code; stderr: ${stderr}`);
       if (c.stdout) {
-        assertEquals(stdout, await read(join("expected", c.stdout)));
+        assertEquals(stdout, fill(await read(join("expected", c.stdout))));
       }
       if (c.json) {
         assertEquals(
           JSON.parse(stdout),
-          JSON.parse(await read(join("expected", c.json))),
+          JSON.parse(fill(await read(join("expected", c.json)))),
         );
       }
       for (const s of c.stdoutIncludes ?? []) assertStringIncludes(stdout, s);
@@ -209,8 +258,13 @@ for (const c of cases) {
         { ...before, ...await expectedFiles(c) },
         "files after wk",
       );
+      assertEquals(
+        await linksIn(root),
+        { ...linksBefore, ...filled(c.links) },
+        "links after wk",
+      );
       for (const path of c.absent ?? []) {
-        await assertRejects(() => Deno.lstat(join(root, path)));
+        await assertRejects(() => Deno.lstat(join(root, fill(path))));
       }
       for (const [dir, url] of Object.entries(c.origins ?? {})) {
         const origin = await new Deno.Command("git", {

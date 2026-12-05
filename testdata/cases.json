@@ -2632,5 +2632,470 @@
       "cmt",
       "kb"
     ]
+  },
+  {
+    "name": "handoff new carries the recap and repoints",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "alpha"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/projects/alpha/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: alpha\nprevious: agents/projects/alpha/hand-off/20260101-old.md\n---\n\n## State Recap\n\n### Goal\n\nalpha does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/projects/alpha/STATE.md": "hand-off/{ymd}-next-step.md"
+    },
+    "stdout": "handoff-alpha.txt"
+  },
+  {
+    "name": "handoff new in a repository",
+    "workspace": "handoff",
+    "cwd": "alpha/sub",
+    "args": [
+      "handoff",
+      "new",
+      "next-step"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/projects/alpha/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: alpha\nprevious: agents/projects/alpha/hand-off/20260101-old.md\n---\n\n## State Recap\n\n### Goal\n\nalpha does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/projects/alpha/STATE.md": "hand-off/{ymd}-next-step.md"
+    }
+  },
+  {
+    "name": "handoff new in a records directory",
+    "workspace": "handoff",
+    "cwd": "agents/projects/alpha/hand-off",
+    "args": [
+      "handoff",
+      "new",
+      "next-step"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/projects/alpha/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: alpha\nprevious: agents/projects/alpha/hand-off/20260101-old.md\n---\n\n## State Recap\n\n### Goal\n\nalpha does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/projects/alpha/STATE.md": "hand-off/{ymd}-next-step.md"
+    }
+  },
+  {
+    "name": "handoff new as JSON",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "alpha",
+      "--json"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/projects/alpha/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: alpha\nprevious: agents/projects/alpha/hand-off/20260101-old.md\n---\n\n## State Recap\n\n### Goal\n\nalpha does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/projects/alpha/STATE.md": "hand-off/{ymd}-next-step.md"
+    },
+    "json": "handoff-alpha.json"
+  },
+  {
+    "name": "handoff new with a dotted slug and no USER",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "v0.0.2-set",
+      "alpha"
+    ],
+    "exit": 0,
+    "env": {
+      "USER": ""
+    },
+    "changed": {
+      "agents/projects/alpha/hand-off/{ymd}-v0.0.2-set.md": "---\ntitle: \"v0.0.2 set\"\ndate: \"{today}\"\nauthor: \"\"\nmodel: \"\"\nscope: project\nproject: alpha\nprevious: agents/projects/alpha/hand-off/20260101-old.md\n---\n\n## State Recap\n\n### Goal\n\nalpha does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/projects/alpha/STATE.md": "hand-off/{ymd}-v0.0.2-set.md"
+    }
+  },
+  {
+    "name": "handoff new for the workspace",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "workspace"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: workspace\nprojects: []\nprevious: agents/hand-off/20260102-wide.md\n---\n\n## State Recap\n\n### Goal\n\nThe workspace does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/STATE.md": "hand-off/{ymd}-next-step.md"
+    }
+  },
+  {
+    "name": "a first hand-off of a listed project is not linked",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "gamma"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/projects/gamma/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: gamma\nprevious: \"\"\n---\n\n## State Recap\n\n### Goal\n\n### Current State\n\n### Known Problems / Open Questions\n\n### Active Work / Next Steps\n\n### Important Files\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "stderrIncludes": [
+      "STATE.md not linked"
+    ],
+    "absent": [
+      "agents/projects/gamma/STATE.md"
+    ]
+  },
+  {
+    "name": "a first hand-off of a project with only records is not linked",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "beta"
+    ],
+    "exit": 0,
+    "changed": {
+      "agents/projects/beta/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: beta\nprevious: \"\"\n---\n\n## State Recap\n\n### Goal\n\n### Current State\n\n### Known Problems / Open Questions\n\n### Active Work / Next Steps\n\n### Important Files\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "stderrIncludes": [
+      "STATE.md not linked"
+    ],
+    "absent": [
+      "agents/projects/beta/STATE.md"
+    ]
+  },
+  {
+    "name": "running again links a written first hand-off",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "gamma"
+    ],
+    "exit": 0,
+    "setup": {
+      "agents/projects/gamma/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: gamma\nprevious: \"\"\n---\n\n## State Recap\n\n### Goal\n\nA goal.\n\n### Current State\n\n### Known Problems / Open Questions\n\n### Active Work / Next Steps\n\n### Important Files\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "links": {
+      "agents/projects/gamma/STATE.md": "hand-off/{ymd}-next-step.md"
+    },
+    "stdout": "handoff-linked.txt"
+  },
+  {
+    "name": "running again leaves an unwritten hand-off unlinked",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "gamma"
+    ],
+    "exit": 0,
+    "setup": {
+      "agents/projects/gamma/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: gamma\nprevious: \"\"\n---\n\n## State Recap\n\n### Goal\n\n### Current State\n\n### Known Problems / Open Questions\n\n### Active Work / Next Steps\n\n### Important Files\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "stderrIncludes": [
+      "STATE.md not linked"
+    ],
+    "stdout": "handoff-unwritten.txt",
+    "absent": [
+      "agents/projects/gamma/STATE.md"
+    ]
+  },
+  {
+    "name": "an existing hand-off is kept and linked",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "alpha"
+    ],
+    "exit": 0,
+    "setup": {
+      "agents/projects/alpha/hand-off/{ymd}-next-step.md": "## State Recap\n\n### Goal\n\nMine does a thing.\n\n### Current State\n\n```\n## not a heading\n```\n\nVersion 0.0.1.\n"
+    },
+    "links": {
+      "agents/projects/alpha/STATE.md": "hand-off/{ymd}-next-step.md"
+    },
+    "stdout": "handoff-kept.txt"
+  },
+  {
+    "name": "handoff new needs a scope at the root",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "PROJECT"
+    ]
+  },
+  {
+    "name": "handoff new needs a scope in the workspace hand-offs",
+    "workspace": "handoff",
+    "cwd": "agents/hand-off",
+    "args": [
+      "handoff",
+      "new",
+      "next-step"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "PROJECT"
+    ]
+  },
+  {
+    "name": "handoff new needs a slug",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "SLUG"
+    ]
+  },
+  {
+    "name": "handoff new refuses the slug Next",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "Next",
+      "alpha"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "bad slug"
+    ]
+  },
+  {
+    "name": "handoff new refuses the slug a_b",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "a_b",
+      "alpha"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "bad slug"
+    ]
+  },
+  {
+    "name": "handoff new refuses the slug a--b",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "a--b",
+      "alpha"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "bad slug"
+    ]
+  },
+  {
+    "name": "handoff new refuses the slug ../a",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "../a",
+      "alpha"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "bad slug"
+    ]
+  },
+  {
+    "name": "handoff new takes two words",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "alpha",
+      "x"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "too many"
+    ]
+  },
+  {
+    "name": "handoff new has no title option",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "alpha",
+      "--title",
+      "x"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "--title"
+    ]
+  },
+  {
+    "name": "handoff new knows no project nobody",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "nobody"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "no project"
+    ]
+  },
+  {
+    "name": "handoff new knows no project ../alpha",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "../alpha"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "no project"
+    ]
+  },
+  {
+    "name": "handoff new will not replace a STATE.md file",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "plain"
+    ],
+    "exit": 73,
+    "stderrIncludes": [
+      "not a symbolic link"
+    ],
+    "absent": [
+      "agents/projects/plain/hand-off"
+    ]
+  },
+  {
+    "name": "handoff new refuses a broken STATE.md",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "broken"
+    ],
+    "exit": 66,
+    "stderrIncludes": [
+      "20260101-gone.md"
+    ],
+    "absent": [
+      "agents/projects/broken/hand-off"
+    ]
+  },
+  {
+    "name": "handoff new refuses a previous without a recap",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "bare"
+    ],
+    "exit": 65,
+    "stderrIncludes": [
+      "State Recap"
+    ],
+    "absent": [
+      "agents/projects/bare/hand-off/{ymd}-next-step.md"
+    ]
+  },
+  {
+    "name": "running again changes nothing once linked",
+    "workspace": "handoff",
+    "cwd": ".",
+    "args": [
+      "handoff",
+      "new",
+      "next-step",
+      "gamma"
+    ],
+    "exit": 0,
+    "setup": {
+      "agents/projects/gamma/hand-off/{ymd}-next-step.md": "---\ntitle: \"next step\"\ndate: \"{today}\"\nauthor: t\nmodel: \"\"\nscope: project\nproject: gamma\nprevious: \"\"\n---\n\n## State Recap\n\n### Goal\n\nA goal.\n\n### Current State\n\n### Known Problems / Open Questions\n\n### Active Work / Next Steps\n\n### Important Files\n\n## Session Log\n\n### Investigation\n\n### Decisions\n\n### Changes\n\n### Tests\n\n### Result\n"
+    },
+    "setupLinks": {
+      "agents/projects/gamma/STATE.md": "hand-off/{ymd}-next-step.md"
+    },
+    "stdout": "handoff-both-kept.txt"
+  },
+  {
+    "name": "help describes handoff new",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "handoff"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "handoff new SLUG",
+      "STATE.md"
+    ]
   }
 ]

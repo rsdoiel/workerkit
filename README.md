@@ -5,7 +5,7 @@ its `Experiments.md` or `Projects.md`.
 
 **Status: concept.** Commands to list projects and to check, clone and update
 their repositories, and to keep nested repositories out of the workspace
-repository, to create a Go module or program project, and to check Go dependencies, release order and `codemeta.json`,
+repository, to create a Go module or program project, and to check Go dependencies, release order and `codemeta.json`, and to start a hand-off,
 work.
 
 ```
@@ -20,6 +20,7 @@ wk repo ignore [--write]
 wk deps check [NAME...]
 wk release order
 wk codemeta sync [NAME...] [--write]
+wk handoff new SLUG [PROJECT|workspace]
 ```
 
 ## Configuration
