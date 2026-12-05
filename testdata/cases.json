@@ -4548,5 +4548,47 @@
       "cmt",
       "kb"
     ]
+  },
+  {
+    "name": "create leaves nothing of a derived file cmt failed to write",
+    "workspace": "create",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module",
+      "--description",
+      "A thing that frobs."
+    ],
+    "setup": {
+      ".cmt-partial": ""
+    },
+    "first": {
+      "exit": 69,
+      "stdout": "create-frob-cmtfail.txt",
+      "stderrIncludes": [
+        "no space left"
+      ],
+      "remove": [
+        ".cmt-partial"
+      ]
+    },
+    "exit": 0,
+    "stdout": "create-frob-resumed.txt",
+    "created": "create-frob",
+    "calls": [
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      "./frob: cmt codemeta.json version.go CITATION.cff",
+      ".: kb project show frob",
+      ".: kb project add --status concept -- frob A thing that frobs."
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
   }
 ]

@@ -3,4 +3,10 @@
 [ "$1" = --version ] && { echo "cmt fake"; exit 0; }
 printf '%s: cmt %s\n' "$(pwd -P)" "$*" >>"$WK_CALLS"
 shift
+# Where .cmt-partial lies in the workspace, cmt fails partway through.
+if [ -f ../.cmt-partial ]; then
+  printf 'gener' >"$1"
+  echo "cmt: no space left on device" >&2
+  exit 1
+fi
 for f in "$@"; do printf 'generated %s\n' "$f" >"$f"; done
