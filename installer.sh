@@ -1,5 +1,8 @@
 #!/bin/sh
-# generated with CMTools 0.0.0 393bc87
+# Written for workerkit, from a start made by CMTools, and kept by hand.
+# "make installers" sets VERSION.
+
+set -u
 
 #
 # Set the package name and version to install
@@ -8,7 +11,7 @@ PACKAGE="workerkit"
 VERSION="0.0.0"
 GIT_GROUP="rsdoiel"
 RELEASE="https://github.com/$GIT_GROUP/$PACKAGE/releases/tag/v$VERSION"
-if [ "$PKG_VERSION" != "" ]; then
+if [ "${PKG_VERSION:-}" != "" ]; then
    VERSION="${PKG_VERSION}"
    echo "${PKG_VERSION} used for version v${VERSION}"
 fi
@@ -32,7 +35,7 @@ case "$OS_NAME" in
    ;;
 esac
 
-if [ "$1" != "" ]; then
+if [ "${1:-}" != "" ]; then
    VERSION="$1"
    echo "Version set to v${VERSION}"
 fi
@@ -43,20 +46,24 @@ CHECKSUM_FILE="$PACKAGE-v$VERSION-checksums.txt"
 #
 # Check to see if this zip file has been downloaded.
 #
-mkdir -p "$HOME/Downloads"
+mkdir -p "$HOME/Downloads" || exit 1
 DOWNLOAD_URL="https://github.com/$GIT_GROUP/$PACKAGE/releases/download/v$VERSION/$ZIPFILE"
-if ! curl -L -o "$HOME/Downloads/$ZIPFILE" "$DOWNLOAD_URL"; then
-	echo "Curl failed to get $DOWNLOAD_URL"
-fi
-cat<<EOT
+# Download beside the archive, so that a failure leaves one already there alone.
+if curl -fL -o "$HOME/Downloads/$ZIPFILE.part" "$DOWNLOAD_URL"; then
+	mv "$HOME/Downloads/$ZIPFILE.part" "$HOME/Downloads/$ZIPFILE" || exit 1
+	cat <<EOT
 
   Retrieved $DOWNLOAD_URL
   Saved as $HOME/Downloads/$ZIPFILE
 
 EOT
+else
+	rm -f "$HOME/Downloads/$ZIPFILE.part"
+	echo "Curl failed to get $DOWNLOAD_URL"
+fi
 
 if [ ! -f "$HOME/Downloads/$ZIPFILE" ]; then
-	cat<<EOT
+	cat <<EOT
 
   To install $PACKAGE you need to download
 
@@ -78,22 +85,23 @@ fi
 #
 CHECKSUM_URL="https://github.com/$GIT_GROUP/$PACKAGE/releases/download/v$VERSION/$CHECKSUM_FILE"
 if command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1; then
-    if curl -L -s -o "$HOME/Downloads/$CHECKSUM_FILE" "$CHECKSUM_URL"; then
-        EXPECTED=$(grep "$ZIPFILE" "$HOME/Downloads/$CHECKSUM_FILE" | awk '{print $1}')
+    if curl -fsL -o "$HOME/Downloads/$CHECKSUM_FILE" "$CHECKSUM_URL"; then
+        EXPECTED=$(awk -v name="$ZIPFILE" '$2 == name {print $1}' "$HOME/Downloads/$CHECKSUM_FILE")
         if command -v sha256sum >/dev/null 2>&1; then
             ACTUAL=$(sha256sum "$HOME/Downloads/$ZIPFILE" | awk '{print $1}')
         else
             ACTUAL=$(shasum -a 256 "$HOME/Downloads/$ZIPFILE" | awk '{print $1}')
         fi
-        if [ -n "$EXPECTED" ] && [ "$EXPECTED" = "$ACTUAL" ]; then
-            echo "Checksum verified: $ZIPFILE"
-        elif [ -z "$EXPECTED" ]; then
+        if [ -z "$EXPECTED" ]; then
             echo "WARNING: $ZIPFILE not found in checksum file, skipping verification"
+        elif [ "$EXPECTED" = "$ACTUAL" ]; then
+            echo "Checksum verified: $ZIPFILE"
         else
-            echo "WARNING: Checksum mismatch for $ZIPFILE"
+            echo "ERROR: Checksum mismatch for $ZIPFILE"
             echo "  Expected: $EXPECTED"
             echo "  Actual:   $ACTUAL"
-            echo "  Proceeding anyway — verify the download manually if concerned"
+            echo "  Nothing was installed. Delete $HOME/Downloads/$ZIPFILE and try again."
+            exit 1
         fi
     else
         echo "WARNING: Could not download $CHECKSUM_FILE, skipping verification"
@@ -101,9 +109,10 @@ if command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1; th
 fi
 
 START="$(pwd)"
+rm -rf "$HOME/.workerkit/installer"
 mkdir -p "$HOME/.$PACKAGE/installer"
 cd "$HOME/.$PACKAGE/installer" || exit 1
-unzip "$HOME/Downloads/$ZIPFILE" "bin/*" "man/*"
+unzip -o "$HOME/Downloads/$ZIPFILE" "bin/*" "man/*" || exit 1
 
 #
 # Copy the application into place
@@ -112,11 +121,11 @@ mkdir -p "$HOME/bin"
 EXPLAIN_OS_POLICY="no"
 find bin -type f >.binfiles.tmp
 while read -r APP; do
-	V=$("./$APP" --version)
+	V=$("./$APP" --version) || V=""
 	if [ "$V" = ""  ]; then
 		EXPLAIN_OS_POLICY="yes"
 	fi
-	mv "$APP" "$HOME/bin/"
+	mv "$APP" "$HOME/bin/" || exit 1
 done <.binfiles.tmp
 rm .binfiles.tmp
 
@@ -175,9 +184,9 @@ if [ "$EXPLAIN_MAN_PATH" = "yes" ]; then
   The man pages have been installed at '$HOME/man'. You
   need to have that location in your MANPATH for man to
   find the pages. E.g. For the Bash shell add the
-  following to your following to your '$HOME/.bashrc' file.
+  following to your '$HOME/.bashrc' file.
 
-      export MANPATH="$HOME/man:$MANPATH"
+      export MANPATH="$HOME/man:\$MANPATH"
 
 EOT
 

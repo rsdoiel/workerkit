@@ -112,6 +112,8 @@ function command(args: string[]): [string, string[]] {
   if (bin) return [resolve(here, bin), args];
   return [Deno.execPath(), [
     "run",
+    // As the program is built.
+    "--quiet",
     "--config",
     join(here, "deno.json"),
     "--allow-read",

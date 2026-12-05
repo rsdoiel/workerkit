@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
-# generated with CMTools 0.0.0 393bc87
+# Written for workerkit, from a start made by CMTools, and kept by hand.
+# "make installers" sets VERSION. Not tested on Windows.
 
 #
 # Set the package name and version to install
@@ -46,18 +47,18 @@ Write-Output "Download URL ${DOWNLOAD_URL}"
 if (!(Test-Path $BIN_DIR)) {
   New-Item $BIN_DIR -ItemType Directory | Out-Null
 }
-curl.exe -Lo "${ZIPFILE}" "${DOWNLOAD_URL}"
+curl.exe -fLo "${ZIPFILE}" "${DOWNLOAD_URL}"
 if (!(Test-Path $ZIPFILE)) {
     Write-Output "Failed to download ${ZIPFILE} from ${DOWNLOAD_URL}"
 } else {
     # Verify checksum
     $CHECKSUM_URL = "https://github.com/${GIT_GROUP}/${PACKAGE}/releases/download/v${VERSION}/${CHECKSUM_FILE}"
     try {
-        curl.exe -Lo "${CHECKSUM_FILE}" "${CHECKSUM_URL}"
+        curl.exe -fLo "${CHECKSUM_FILE}" "${CHECKSUM_URL}"
         if (Test-Path $CHECKSUM_FILE) {
             $expectedLine = Get-Content $CHECKSUM_FILE | Where-Object { $_ -match [regex]::Escape($ZIPFILE) }
             if ($expectedLine) {
-                $expectedHash = ($expectedLine -split 's+')[0].ToLower()
+                $expectedHash = ($expectedLine -split '\s+')[0].ToLower()
                 $actualHash = (Get-FileHash -Path $ZIPFILE -Algorithm SHA256).Hash.ToLower()
                 if ($expectedHash -eq $actualHash) {
                     Write-Output "Checksum verified: ${ZIPFILE}"
@@ -65,7 +66,8 @@ if (!(Test-Path $ZIPFILE)) {
                     Write-Warning "Checksum mismatch for ${ZIPFILE}"
                     Write-Warning "  Expected: ${expectedHash}"
                     Write-Warning "  Actual:   ${actualHash}"
-                    Write-Warning "  Proceeding anyway — verify the download manually if concerned"
+                    Write-Warning "  Nothing was installed. Delete ${ZIPFILE} and try again."
+                    return
                 }
             } else {
                 Write-Warning "${ZIPFILE} not found in checksum file, skipping verification"
@@ -75,28 +77,14 @@ if (!(Test-Path $ZIPFILE)) {
     } catch {
         Write-Warning "Could not download ${CHECKSUM_FILE}, skipping verification"
     }
-    # Do we have a zip file or tar.gz file?
-    $fileInfo = Get-Item "${ZIPFILE}"
-
-    # Handle zip or tar.gz files
-    switch ($fileInfo.Extension) {
-        ".zip" {
-            Expand-Archive -Force -Path "${ZIPFILE}" "${Home}"
-            break
-        }
-        ".gz" {
-            tar.exe xf "${ZIPFILE}" -C "${Home}"
-            break
-        }
-        ".tgz" {
-            tar.exe xf "${ZIPFILE}" -C "${Home}"
-            break
-        }
-        default {
-            Write-Output "The ${ZIPFILE} from ${DOWNLOAD_URL} is neither a ZIP file nor a gzipped tar file."
-            exit 1
-        }
-    }
+    # Only the program and its manual pages are copied out of the archive.
+    $unpacked = Join-Path ([System.IO.Path]::GetTempPath()) "${PACKAGE}-$([guid]::NewGuid())"
+    Expand-Archive -Force -Path "${ZIPFILE}" -DestinationPath $unpacked
+    Copy-Item -Force -Path (Join-Path $unpacked "bin" "*") -Destination $BIN_DIR
+    $MAN_DIR = Join-Path $Home "man" "man1"
+    New-Item $MAN_DIR -ItemType Directory -Force | Out-Null
+    Copy-Item -Force -Path (Join-Path $unpacked "man" "man1" "*") -Destination $MAN_DIR
+    Remove-Item -Recurse -Force $unpacked
 
     #Remove-Item $ZIPFILE
 

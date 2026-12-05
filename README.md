@@ -29,6 +29,8 @@ wk handoff new SLUG [PROJECT|workspace]
 `wk help` describes the commands, and `wk help index` lists its topics. The same
 text is in `wk.1.md` and the `wk-TOPIC.1.md` files.
 
+See [INSTALL.md](INSTALL.md) to install it.
+
 ## Requirements
 
 `wk` runs other programs, which must be on `PATH`:
@@ -77,6 +79,17 @@ make man
 `make help-pages` rewrites the `.1.md` files from the help text; a test fails
 while they differ. `make man` renders them with
 [Pandoc](https://pandoc.org/) into `man/man1/`.
+
+## Releasing
+
+Set the version, release notes and dates in `codemeta.json`, then:
+
+```
+make generate     # derived files, installers and manual pages
+git commit, git push
+make release      # release check, tests, and the archives in dist/
+./release.bash    # asks, then drafts the release on GitHub
+```
 
 ## Tests
 

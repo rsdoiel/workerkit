@@ -4627,5 +4627,24 @@
       "cmt",
       "kb"
     ]
+  },
+  {
+    "name": "a program missing from PATH adds nothing to standard error",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "--version"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "wk "
+    ],
+    "stderrExcludes": [
+      "allow-run",
+      "Info"
+    ],
+    "tools": [
+      "git"
+    ]
   }
 ]
