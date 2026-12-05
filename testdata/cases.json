@@ -3715,6 +3715,26 @@
     ]
   },
   {
+    "name": "release check: installers that default to latest",
+    "workspace": "check",
+    "cwd": ".",
+    "args": [
+      "release",
+      "check",
+      "good"
+    ],
+    "exit": 0,
+    "tools": [
+      "git",
+      "go"
+    ],
+    "commit": {
+      "good/installer.sh": "#!/bin/sh\nVERSION=\"latest\"\nif [ \"${PKG_VERSION}\" != \"\" ]; then\n  VERSION=\"${PKG_VERSION}\"\nfi\n",
+      "good/installer.ps1": "param(\n  [String]$VERSION = \"latest\"\n)\n"
+    },
+    "failing": []
+  },
+  {
     "name": "release check: no installers",
     "workspace": "check",
     "cwd": ".",
