@@ -33,7 +33,7 @@ project list
 project show [NAME]
 : one project; without NAME, the one containing the current directory
 
-project create NAME go module [--description TEXT] [--section NAME]
+project create NAME go module|cli [--description TEXT] [--section NAME]
 : set up a new project, or adopt a directory
 
 repo status [NAME]
@@ -141,7 +141,7 @@ wk project list
 
 wk project show [NAME]
 
-wk project create NAME go module [--description TEXT] [--section NAME]
+wk project create NAME go module|cli [--description TEXT] [--section NAME]
 
 # DESCRIPTION
 
@@ -161,6 +161,15 @@ README.md, .gitignore, go.mod, NAME.go and NAME_test.go, and has cmt write
 version.go and CITATION.cff. It ignores NAME/ in the workspace repository, adds
 the project to the knowledge base with kb, writes its overview and row under
 agents/projects, and lists it in the project list.
+
+The cli kind is a module with a program: it also adds cmd/NAME/main.go,
+internal/cli/cli.go and its test. The program has --help, --version and
+--license. Nothing is added beside a program of another layout: other Go files
+in cmd/NAME or internal/cli, or a main.go without cli.go. A root of package
+main is refused.
+
+A root package not named NAME is refused when version.go or NAME.go would be
+written beside it.
 
 It never overwrites a file, so it adopts an existing directory, and running it
 again finishes what is missing. Source files are not added to a directory that

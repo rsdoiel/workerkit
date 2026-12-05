@@ -2518,5 +2518,119 @@
       "cmt",
       "kb"
     ]
+  },
+  {
+    "name": "create refuses a root package of another name",
+    "workspace": "otherpkg",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module"
+    ],
+    "exit": 1,
+    "calls": [],
+    "stderrIncludes": [
+      "package app"
+    ],
+    "absent": [
+      "frob/version.go",
+      "frob/frob.go",
+      "frob/cmd",
+      "frob/internal"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "cli refuses a root package of another name",
+    "workspace": "otherpkg",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 1,
+    "calls": [],
+    "stderrIncludes": [
+      "package app"
+    ],
+    "absent": [
+      "frob/version.go",
+      "frob/frob.go",
+      "frob/cmd",
+      "frob/internal"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "create refuses to join a lone version.go of another package",
+    "workspace": "otherversion",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "module"
+    ],
+    "exit": 1,
+    "calls": [],
+    "stderrIncludes": [
+      "package app"
+    ],
+    "absent": [
+      "frob/frob.go"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
+  },
+  {
+    "name": "cli adds a program to a module of another package name",
+    "created": "create-addcli",
+    "workspace": "ownpkg",
+    "cwd": ".",
+    "args": [
+      "project",
+      "create",
+      "frob",
+      "go",
+      "cli"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "frob/cmd/frob/main.go\tcreated",
+      "frob/internal/cli/cli.go\tcreated"
+    ],
+    "calls": [
+      ".: kb project show frob"
+    ],
+    "absent": [
+      "frob/frob.go"
+    ],
+    "tools": [
+      "git",
+      "go",
+      "cmt",
+      "kb"
+    ]
   }
 ]

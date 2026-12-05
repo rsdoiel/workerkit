@@ -5,14 +5,14 @@ its `Experiments.md` or `Projects.md`.
 
 **Status: concept.** Commands to list projects and to check, clone and update
 their repositories, and to keep nested repositories out of the workspace
-repository, to create a Go module project, and to check Go dependencies, release order and `codemeta.json`,
+repository, to create a Go module or program project, and to check Go dependencies, release order and `codemeta.json`,
 work.
 
 ```
 wk help [TOPIC]
 wk project list
 wk project show [NAME]
-wk project create NAME go module [--description TEXT] [--section NAME]
+wk project create NAME go module|cli [--description TEXT] [--section NAME]
 wk repo status [NAME]
 wk repo clone [NAME...]
 wk repo pull [NAME...]

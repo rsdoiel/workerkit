@@ -4,9 +4,11 @@
 // anything is written.
 import { dirname, join } from "@std/path";
 import { loadProjectConfig, ProjectConfig } from "./config.ts";
-import { asFailure, Failure, negative, usage } from "./errors.ts";
+import { asFailure, badData, Failure, negative, usage } from "./errors.ts";
+import { parseGoMod } from "./gomod.ts";
 import { addEntries, entry, ignored } from "./ignore.ts";
 import { exists, git } from "./repos.ts";
+import { planProgram, Program, rootPackages } from "./program.ts";
 import { lines, Result } from "./result.ts";
 import {
   addEntry,
@@ -167,19 +169,53 @@ type Plan = {
   goVersion: string;
   /** The project list's new contents, or undefined when already listed. */
   list: { file: string; text?: string };
+  /** The module path: that of an existing go.mod, else the one to write. */
+  module: string;
+  /** Present for the cli kind. */
+  program?: Program;
 };
+
+/** checkSource refuses Go sources that the files to be written would not fit,
+ * and plans the program of the cli kind. */
+async function checkSource(
+  dir: string,
+  name: string,
+  kind: string,
+  prefix: string,
+): Promise<Pick<Plan, "module" | "program">> {
+  const packages = await rootPackages(dir);
+  const cli = kind === "cli";
+  if (cli && packages.includes("main")) {
+    throw negative(
+      `${name}: its root is package main, which cannot be imported`,
+    );
+  }
+  // cmt names version.go, and wk names NAME.go, after the project.
+  const other = packages.find((p) => p !== name);
+  if (
+    other !== undefined &&
+    (!await exists(join(dir, "version.go")) ||
+      !await hasSource(dir, name) && !await exists(join(dir, `${name}.go`)))
+  ) {
+    throw negative(`${name}: its root is package ${other}, not ${name}`);
+  }
+  const goMod = await readIfPresent(join(dir, "go.mod"));
+  const module = goMod === undefined ? prefix + name : parseGoMod(goMod).module;
+  if (!cli) return { module };
+  if (module === "") throw badData(`${name}/go.mod: no module line`);
+  return { module, program: await planProgram(dir, name) };
+}
 
 async function check(
   w: Workspace,
   args: string[],
   options: Map<string, string>,
 ): Promise<Plan> {
-  if (args.length !== 3) throw usage("project create needs NAME go module");
+  if (args.length !== 3) throw usage("project create needs NAME go module|cli");
   const [name, language, kind] = args;
   checkName(name);
   if (language !== "go") throw usage(`unknown language ${language}`);
-  if (kind === "cli") throw usage("the cli kind is not built yet");
-  if (kind !== "module") throw usage(`unknown kind ${kind}`);
+  if (kind !== "module" && kind !== "cli") throw usage(`unknown kind ${kind}`);
   const given = options.get("description");
   if (given !== undefined && (/[\r\n]/.test(given) || given.trim() === "")) {
     throw usage("--description takes one line of text");
@@ -199,6 +235,8 @@ async function check(
   }
   const description = given?.trim() ?? meta.description;
   if (!description) throw usage("--description is needed");
+
+  const source = await checkSource(dir, name, kind, config.modulePrefix);
 
   let file = "";
   for (const candidate of listFiles) {
@@ -243,7 +281,7 @@ async function check(
   const asked = await tool(w.root, "go", ["env", "GOVERSION"]);
   goVersion = asked.stdout.match(/^go(\d[\w.]*)/)?.[1] ?? "";
   if (goVersion === "") throw unavailable(`go: ${asked.reason}`);
-  return { w, name, description, config, goVersion, list };
+  return { w, name, description, config, goVersion, list, ...source };
 }
 
 function today(): string {
@@ -294,7 +332,8 @@ async function apply(p: Plan, items: Item[]): Promise<void> {
   const { w, name, description } = p;
   const dir = join(w.root, name);
   const repository = `https://${p.config.modulePrefix}${name}`;
-  const values = { name, description, repository };
+  const build = p.program?.add ? `\ngo build -o bin/${name} ./cmd/${name}` : "";
+  const values = { name, description, repository, build };
   const done = (path: string, result: Item["result"]) =>
     items.push({ path, result });
   const file = async (path: string, text: string) =>
@@ -328,7 +367,7 @@ async function apply(p: Plan, items: Item[]): Promise<void> {
   await file(`${name}/LICENSE`, p.config.licenseText);
   await file(`${name}/README.md`, await template("README.md", values));
   await file(`${name}/.gitignore`, await template("gitignore", values));
-  const goMod = `module ${p.config.modulePrefix}${name}\n\ngo ${p.goVersion}\n`;
+  const goMod = `module ${p.module}\n\ngo ${p.goVersion}\n`;
   await file(`${name}/go.mod`, goMod);
   // A directory with sources of its own is not given a second package.
   const adopted = await hasSource(dir, name);
@@ -337,6 +376,20 @@ async function apply(p: Plan, items: Item[]): Promise<void> {
     if (adopted && !await exists(join(w.root, path))) continue;
     await file(path, await template(source, values));
   }
+  if (p.program?.add) {
+    const quoted = JSON.stringify(description);
+    const program = { name, summary: description, quoted, module: p.module };
+    // main.go comes last: with it and no cli.go, a program is another's.
+    for (
+      const [path, source] of [
+        ["internal/cli/cli.go", "cli.go"],
+        ["internal/cli/cli_test.go", "cli_test.go"],
+        [`cmd/${name}/main.go`, "main.go"],
+      ]
+    ) {
+      await file(`${name}/${path}`, await template(source, program));
+    }
+  } else if (p.program?.keptMain) done(`${name}/cmd/${name}/main.go`, "kept");
 
   const derived = ["version.go", "CITATION.cff"];
   const missing: string[] = [];
