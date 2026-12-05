@@ -3,6 +3,7 @@
 // .gitignore.
 import { join } from "@std/path";
 import { badData, Failure, noInput } from "./errors.ts";
+import { replaceFile } from "./files.ts";
 import { exists, git } from "./repos.ts";
 
 const comment = "# added by wk repo ignore";
@@ -160,7 +161,7 @@ export async function addEntries(
   if (text !== "") text += text.endsWith("\n") ? "\n" : "\n\n";
   text += [comment, ...entries].map((l) => l + "\n").join("");
   try {
-    await Deno.writeTextFile(path, text);
+    await replaceFile(path, text);
   } catch (err) {
     if (err instanceof Deno.errors.PermissionDenied) throw err;
     throw new Failure((err as Error).message, "io", 74);

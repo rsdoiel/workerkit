@@ -18,6 +18,7 @@ import {
   noInput,
   usage,
 } from "./errors.ts";
+import { writeNew } from "./files.ts";
 import { lines, Result } from "./result.ts";
 import {
   currentProject,
@@ -211,8 +212,9 @@ export async function handoffNew(
     let text = await readIfPresent(file);
     if (text === undefined) {
       text = document(slug, date, scope, previous);
-      await Deno.mkdir(dirname(file), { recursive: true });
-      await Deno.writeTextFile(file, text, { createNew: true });
+      if (await writeNew(file, text) === "kept") {
+        throw new Failure(`${path} is there but cannot be read`, "io", 74);
+      }
       items.push({ path, result: "created" });
     } else items.push({ path, result: "kept" });
     if (!written(stateRecap(text))) {

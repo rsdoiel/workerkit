@@ -4,6 +4,7 @@
 import { join } from "@std/path";
 import { loadConfig } from "./config.ts";
 import { asFailure, badData, Failure, noInput } from "./errors.ts";
+import { replaceFile } from "./files.ts";
 import { goDirective, parseGoMod } from "./gomod.ts";
 import { findModules, Module, selectProjects } from "./modules.ts";
 import { exists } from "./repos.ts";
@@ -347,7 +348,7 @@ async function syncModule(
     text = replaceMember(text, key, value);
   }
   try {
-    await Deno.writeTextFile(path, text);
+    await replaceFile(path, text);
   } catch (err) {
     if (err instanceof Deno.errors.PermissionDenied) throw err;
     throw new Failure(`${shown}: ${(err as Error).message}`, "io", 74);

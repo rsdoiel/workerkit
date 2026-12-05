@@ -2,9 +2,10 @@
 // directory, in the workspace. It never overwrites a file, so running it again
 // finishes what is missing. Everything that can be checked is checked before
 // anything is written.
-import { dirname, join } from "@std/path";
+import { join } from "@std/path";
 import { loadProjectConfig, ProjectConfig } from "./config.ts";
 import { asFailure, badData, Failure, negative, usage } from "./errors.ts";
+import { replaceFile, writeNew } from "./files.ts";
 import { parseGoMod } from "./gomod.ts";
 import { addEntries, entry, ignored } from "./ignore.ts";
 import { exists, git } from "./repos.ts";
@@ -134,14 +135,6 @@ async function tool(dir: string, program: string, args: string[]) {
     }
     throw err;
   }
-}
-
-/** writeNew writes a file unless something is already there. */
-async function writeNew(path: string, text: string): Promise<Item["result"]> {
-  if (await exists(path)) return "kept";
-  await Deno.mkdir(dirname(path), { recursive: true });
-  await Deno.writeTextFile(path, text, { createNew: true });
-  return "created";
 }
 
 type Meta = { description?: string; languages: string[] };
@@ -398,7 +391,15 @@ async function apply(p: Plan, items: Item[]): Promise<void> {
   }
   if (missing.length > 0) {
     const out = await tool(dir, "cmt", ["codemeta.json", ...missing]);
-    if (out.code !== 0) throw unavailable(`cmt: ${out.reason}`);
+    if (out.code !== 0) {
+      // What a failed cmt wrote may be cut short, and a rerun would keep it.
+      for (const f of missing) {
+        await Deno.remove(join(dir, f)).catch((err) => {
+          if (!(err instanceof Deno.errors.NotFound)) throw err;
+        });
+      }
+      throw unavailable(`cmt: ${out.reason}`);
+    }
     for (const f of missing) {
       if (!await exists(join(dir, f))) throw unavailable(`cmt: wrote no ${f}`);
     }
@@ -439,13 +440,13 @@ async function apply(p: Plan, items: Item[]): Promise<void> {
   );
   if (next === undefined) done(recordsIndex, "kept");
   else {
-    await Deno.writeTextFile(join(w.root, recordsIndex), next);
+    await replaceFile(join(w.root, recordsIndex), next);
     done(recordsIndex, index === undefined ? "created" : "updated");
   }
 
   if (p.list.text === undefined) done(p.list.file, "kept");
   else {
-    await Deno.writeTextFile(join(w.root, p.list.file), p.list.text);
+    await replaceFile(join(w.root, p.list.file), p.list.text);
     done(p.list.file, "updated");
   }
 }
