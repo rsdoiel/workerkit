@@ -1,0 +1,43 @@
+{
+  "modules": [
+    {
+      "dir": "demo",
+      "module": "github.com/me/demo",
+      "changes": [
+        {
+          "field": "softwareRequirements",
+          "kind": "update",
+          "name": "Go",
+          "to": "Go >= 1.27.4",
+          "from": "Go >= 1.27.3"
+        },
+        {
+          "field": "softwareRequirements",
+          "kind": "update",
+          "name": "github.com/me/fountain",
+          "to": "github.com/me/fountain >= 1.0.5",
+          "from": "github.com/me/fountain >= 1.0.3"
+        },
+        {
+          "field": "softwareRequirements",
+          "kind": "add",
+          "name": "github.com/me/knowledge",
+          "to": "github.com/me/knowledge >= 0.0.33"
+        },
+        {
+          "field": "programmingLanguage",
+          "kind": "update",
+          "name": "Go",
+          "to": "Go >= 1.27.4",
+          "from": "Go >= 1.27.3"
+        }
+      ],
+      "written": true
+    }
+  ],
+  "counts": {
+    "modules": 1,
+    "changes": 4,
+    "written": 1
+  }
+}

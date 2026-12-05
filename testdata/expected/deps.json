@@ -1,0 +1,22 @@
+{
+  "modules": [
+    {
+      "dir": "cur",
+      "module": "github.com/me/cur",
+      "deps": [
+        {
+          "path": "github.com/me/lib",
+          "version": "v0.0.2",
+          "indirect": false,
+          "latest": "v0.0.2",
+          "status": "current"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "modules": 1,
+    "checked": 1,
+    "stale": 0
+  }
+}

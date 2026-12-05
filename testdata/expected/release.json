@@ -1,0 +1,110 @@
+{
+  "modules": [
+    {
+      "order": 1,
+      "stage": 1,
+      "name": "fountain",
+      "dir": "fountain",
+      "module": "github.com/me/fountain",
+      "lastRelease": "v1.0.0",
+      "changes": [
+        {
+          "path": "example.com/x",
+          "to": "v1.0.0"
+        }
+      ],
+      "after": []
+    },
+    {
+      "order": 2,
+      "stage": 1,
+      "name": "know",
+      "dir": "know",
+      "module": "github.com/me/know",
+      "lastRelease": "v0.0.1",
+      "changes": [
+        {
+          "path": "example.com/y",
+          "to": "v1.0.0"
+        }
+      ],
+      "after": []
+    },
+    {
+      "order": 3,
+      "stage": 2,
+      "name": "fdx",
+      "dir": "fdx",
+      "module": "github.com/me/fdx",
+      "lastRelease": "v1.0.0",
+      "changes": [
+        {
+          "path": "github.com/me/fountain",
+          "from": "v0.9.0",
+          "to": "v1.0.0"
+        }
+      ],
+      "after": [
+        "github.com/me/fountain"
+      ]
+    },
+    {
+      "order": 4,
+      "stage": 2,
+      "name": "know/sem",
+      "dir": "know/sem",
+      "module": "github.com/me/know/sem",
+      "lastRelease": "sem/v0.0.1",
+      "changes": [],
+      "after": [
+        "github.com/me/know"
+      ]
+    },
+    {
+      "order": 5,
+      "stage": 2,
+      "name": "osf",
+      "dir": "osf",
+      "module": "github.com/me/osf",
+      "lastRelease": "v1.0.0",
+      "changes": [
+        {
+          "path": "github.com/me/fountain",
+          "from": "v0.9.0",
+          "to": "v1.0.0"
+        }
+      ],
+      "after": [
+        "github.com/me/fountain"
+      ]
+    },
+    {
+      "order": 6,
+      "stage": 3,
+      "name": "aaa",
+      "dir": "aaa",
+      "module": "github.com/me/aaa",
+      "lastRelease": "v0.0.1",
+      "changes": [],
+      "after": [
+        "github.com/me/fdx",
+        "github.com/me/fountain",
+        "github.com/me/osf"
+      ]
+    }
+  ],
+  "unreleased": [
+    {
+      "name": "fresh",
+      "dir": "fresh",
+      "module": "github.com/me/fresh",
+      "after": [
+        "github.com/me/fountain"
+      ]
+    }
+  ],
+  "counts": {
+    "checked": 8,
+    "releases": 6
+  }
+}

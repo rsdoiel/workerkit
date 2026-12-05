@@ -1468,5 +1468,517 @@
         ]
       ]
     }
+  ],
+  "deps": [
+    {
+      "dir": ".seed/lib",
+      "before": {
+        "go.mod": "module github.com/me/lib\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ],
+        [
+          "tag",
+          "v0.0.2"
+        ],
+        [
+          "tag",
+          "v0.0.3-rc1"
+        ],
+        [
+          "tag",
+          "sub/v0.1.0"
+        ],
+        [
+          "tag",
+          "notes"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/me/lib"
+        ]
+      ]
+    },
+    {
+      "dir": ".seed/fresh",
+      "before": {
+        "go.mod": "module github.com/me/fresh\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/me/fresh"
+        ]
+      ]
+    }
+  ],
+  "depsfail": [
+    {
+      "dir": ".seed/lib",
+      "before": {
+        "go.mod": "module github.com/me/lib\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ],
+        [
+          "tag",
+          "v0.0.2"
+        ],
+        [
+          "tag",
+          "v0.0.3-rc1"
+        ],
+        [
+          "tag",
+          "sub/v0.1.0"
+        ],
+        [
+          "tag",
+          "notes"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/me/lib"
+        ]
+      ]
+    }
+  ],
+  "depsbad": [
+    {
+      "dir": ".seed/lib",
+      "before": {
+        "go.mod": "module github.com/me/lib\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ],
+        [
+          "tag",
+          "v0.0.2"
+        ],
+        [
+          "tag",
+          "v0.0.3-rc1"
+        ],
+        [
+          "tag",
+          "sub/v0.1.0"
+        ],
+        [
+          "tag",
+          "notes"
+        ],
+        [
+          "clone",
+          "-q",
+          "--bare",
+          ".",
+          "../../.remotes/me/lib"
+        ]
+      ]
+    }
+  ],
+  "release": [
+    {
+      "dir": "fountain",
+      "before": {
+        "go.mod": "module github.com/me/fountain\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v1.0.0"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/fountain\n\ngo 1.27\n\nrequire example.com/x v1.0.0\n"
+      }
+    },
+    {
+      "dir": "fdx",
+      "before": {
+        "go.mod": "module github.com/me/fdx\n\ngo 1.27\n\nrequire github.com/me/fountain v0.9.0\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v1.0.0"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/fdx\n\ngo 1.27\n\nrequire github.com/me/fountain v1.0.0\n"
+      }
+    },
+    {
+      "dir": "osf",
+      "before": {
+        "go.mod": "module github.com/me/osf\n\ngo 1.27\n\nrequire github.com/me/fountain v0.9.0\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v1.0.0"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/osf\n\ngo 1.27\n\nrequire github.com/me/fountain v1.0.0\n"
+      }
+    },
+    {
+      "dir": "aaa",
+      "before": {
+        "go.mod": "module github.com/me/aaa\n\ngo 1.27\n\nrequire github.com/me/fountain v1.0.0\nrequire github.com/me/fdx v1.0.0\nrequire github.com/me/osf v1.0.0\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ]
+      ]
+    },
+    {
+      "dir": "fresh",
+      "before": {
+        "go.mod": "module github.com/me/fresh\n\ngo 1.27\n\nrequire github.com/me/fountain v1.0.0\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "quiet",
+      "before": {
+        "go.mod": "module github.com/me/quiet\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/quiet\n\ngo 1.28\n\nrequire example.com/y v1.0.0 // indirect\n"
+      }
+    },
+    {
+      "dir": "know",
+      "before": {
+        "go.mod": "module github.com/me/know\n\ngo 1.27\n",
+        "sem/go.mod": "module github.com/me/know/sem\n\ngo 1.27\n\nrequire github.com/me/know v0.0.1\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ],
+        [
+          "tag",
+          "sem/v0.0.1"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/know\n\ngo 1.27\n\nrequire example.com/y v1.0.0\n"
+      }
+    },
+    {
+      "dir": "stray",
+      "before": {
+        "go.mod": "module github.com/me/stray\n\ngo 1.27\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/stray\n\ngo 1.27\n\nrequire example.com/z v1.0.0\n"
+      }
+    }
+  ],
+  "cycle": [
+    {
+      "dir": "a",
+      "before": {
+        "go.mod": "module github.com/me/a\n\ngo 1.27\n\nrequire github.com/me/b v0.0.1\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/a\n\ngo 1.27\n\nrequire github.com/me/b v0.0.2\n"
+      }
+    },
+    {
+      "dir": "b",
+      "before": {
+        "go.mod": "module github.com/me/b\n\ngo 1.27\n\nrequire github.com/me/a v0.0.1\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ],
+        [
+          "tag",
+          "v0.0.1"
+        ]
+      ],
+      "after": {
+        "go.mod": "module github.com/me/b\n\ngo 1.27\n\nrequire github.com/me/a v0.0.2\n"
+      }
+    }
+  ],
+  "releasebad": [
+    {
+      "dir": ".",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
   ]
 }

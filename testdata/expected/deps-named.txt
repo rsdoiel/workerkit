@@ -1,0 +1,4 @@
+old	github.com/me/lib	v0.0.1	v0.0.2	stale
+old	github.com/me/lib/sub	v0.1.0	v0.1.0	current
+new	github.com/me/lib	v0.0.3-0.20261201120000-abcdef123456	v0.0.2	ahead
+new	github.com/me/fresh	v0.0.0-20261201120000-abcdef123456	-	unreleased

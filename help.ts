@@ -45,6 +45,15 @@ repo pull [NAME...]
 repo ignore [--write]
 : nested repositories that .gitignore misses
 
+deps check [NAME...]
+: requirements on your own Go modules that are out of date
+
+release order
+: the Go modules that need a release, in order
+
+codemeta sync [NAME...] [--write]
+: bring codemeta.json into step with go.mod
+
 # OPTIONS
 
 -h, --help
@@ -60,7 +69,19 @@ repo ignore [--write]
 : write results, and failures, as JSON
 
 -w, --write
-: make the changes a command reports; repo ignore only
+: make the changes a command reports; repo ignore and codemeta sync only
+
+# CONFIGURATION
+
+deps, release and codemeta read wk.json at the workspace root:
+
+~~~
+{ "modulePrefix": "github.com/NAME/" }
+~~~
+
+modulePrefix begins the paths of your own Go modules. They work on the go.mod
+files at the root of each listed, cloned project and in the directories
+immediately below it.
 
 # EXIT STATUS
 
@@ -70,20 +91,22 @@ repo ignore [--write]
 1
 : no project or repository of that name; no URL to clone; a repository that
   has diverged or whose local changes are in the way; a directory that is not
-  ignored, without --write
+  ignored, a stale requirement, or a codemeta.json out of step, without
+  --write
 
 2
 : bad command line, or unknown help topic
 
 65
-: a codemeta.json or a repository could not be read, or a URL is unsupported
+: a codemeta.json, go.mod or repository could not be read, a URL is
+  unsupported, or modules require each other in a cycle
 
 66
 : no workspace, a named input is missing, or repo ignore found no Git
   repository at the workspace root
 
 69
-: git is not available, or a clone or fetch could not be completed
+: git is not available, or a remote could not be reached
 
 70
 : an unclassified error
@@ -93,6 +116,9 @@ repo ignore [--write]
 
 77
 : the system refused access
+
+78
+: wk.json is missing or incomplete
 `;
 
 const project = `# NAME
@@ -177,6 +203,72 @@ count. With --write it appends an anchored entry for each to .gitignore,
 keeping the text already there.
 `;
 
+const deps = `# NAME
+
+wk deps — requirements on your own Go modules
+
+# SYNOPSIS
+
+wk deps check [NAME...]
+
+# DESCRIPTION
+
+deps check compares each requirement on a module under modulePrefix (see "wk
+help") with that module's latest release: the highest version tag, without a
+pre-release part, that its repository has. It asks the host over https and
+changes nothing. A newer version, such as a pseudo-version, counts as ahead.
+
+It prints tab-separated directory, required module, version, latest release and
+status: current, ahead, stale, unreleased, replaced or unknown. Without NAME it
+lists only stale, replaced and unknown requirements; naming projects lists all
+of theirs. Commands that would bring stale ones up to date go to standard
+error. The exit status is 1 if anything is stale.
+`;
+
+const release = `# NAME
+
+wk release — releasing Go modules
+
+# SYNOPSIS
+
+wk release order
+
+# DESCRIPTION
+
+release order writes, as Markdown, the modules that need a release, ordered so
+that each needs only one. A released module is listed when a direct requirement
+was added, removed or changed since its latest release tag, or when it directly
+requires a listed module. A module follows every listed module it requires;
+modules of one stage are independent. Modules never released are named apart.
+
+Tags are read from the local clones, so fetch them first if releases were made
+elsewhere. The go.mod compared is the one in the working tree. Nothing is
+changed.
+`;
+
+const codemeta = `# NAME
+
+wk codemeta — codemeta.json and go.mod
+
+# SYNOPSIS
+
+wk codemeta sync [NAME...] [--write]
+
+# DESCRIPTION
+
+codemeta sync reports where softwareRequirements differs from go.mod: the Go
+version and each direct requirement on a module under modulePrefix. An indirect
+requirement is updated if listed and never added; nothing is removed. A "Go >="
+entry in programmingLanguage follows the Go version.
+
+It prints tab-separated directory, add or update, member, old value and new
+value, and exits 1 if there are any. With --write it rewrites only the members
+that differ, and names the cmt command that regenerates derived files.
+
+A missing codemeta.json is warned about, but is an error at the root of a
+project named.
+`;
+
 const index = `# TOPICS
 
 index
@@ -187,6 +279,15 @@ project
 
 repo
 : the state, cloning, updating and ignoring of repositories
+
+deps
+: stale requirements on your own Go modules
+
+release
+: the order in which to release Go modules
+
+codemeta
+: keeping codemeta.json in step with go.mod
 `;
 
 /** The help topics by name; the empty name is the main page. */
@@ -195,4 +296,7 @@ export const topics = new Map<string, string>([
   ["index", page("wk-index", index)],
   ["project", page("wk-project", project)],
   ["repo", page("wk-repo", repo)],
+  ["deps", page("wk-deps", deps)],
+  ["release", page("wk-release", release)],
+  ["codemeta", page("wk-codemeta", codemeta)],
 ]);

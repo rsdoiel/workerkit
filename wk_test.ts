@@ -46,11 +46,11 @@ const gitEnv = {
   GIT_COMMITTER_EMAIL: "t@example.org",
 };
 
-/** gitHosts sends the SSH URLs of the hosting services to bare repositories
+/** gitHosts sends the URLs of the hosting services to bare repositories
  * under .remotes in the test workspace. Only local transport is allowed, so a
  * test can never reach the network. */
 function gitHosts(root: string): Record<string, string> {
-  const hosts = ["git@github.com:", "git@codeberg.org:"];
+  const hosts = ["git@github.com:", "git@codeberg.org:", "https://github.com/"];
   const env: Record<string, string> = {
     GIT_ALLOW_PROTOCOL: "file",
     GIT_SSH_COMMAND: "false",

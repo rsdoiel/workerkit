@@ -5,7 +5,8 @@ its `Experiments.md` or `Projects.md`.
 
 **Status: concept.** Commands to list projects and to check, clone and update
 their repositories, and to keep nested repositories out of the workspace
-repository, work.
+repository, and to check Go dependencies, release order and `codemeta.json`,
+work.
 
 ```
 wk help [TOPIC]
@@ -15,6 +16,17 @@ wk repo status [NAME]
 wk repo clone [NAME...]
 wk repo pull [NAME...]
 wk repo ignore [--write]
+wk deps check [NAME...]
+wk release order
+wk codemeta sync [NAME...] [--write]
+```
+
+## Configuration
+
+The Go commands read `wk.json` at the workspace root:
+
+```json
+{ "modulePrefix": "github.com/NAME/" }
 ```
 
 ## Build

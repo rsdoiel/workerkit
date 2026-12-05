@@ -1,0 +1,4 @@
+demo	update	softwareRequirements	Go >= 1.27.3	Go >= 1.27.4
+demo	update	softwareRequirements	github.com/me/fountain >= 1.0.3	github.com/me/fountain >= 1.0.5
+demo	add	softwareRequirements	-	github.com/me/knowledge >= 0.0.33
+demo	update	programmingLanguage	Go >= 1.27.3	Go >= 1.27.4

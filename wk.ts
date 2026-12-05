@@ -1,10 +1,14 @@
 // wk.ts is the entry point of the wk command: the command table, option
 // parsing and output.
 import { join } from "@std/path";
+import { codemetaSync } from "./codemeta.ts";
+import { depsCheck } from "./deps.ts";
 import { asFailure, Failure, negative, usage } from "./errors.ts";
 import { topics } from "./help.ts";
 import { addEntries, entry, unignored } from "./ignore.ts";
+import { releaseOrder } from "./release.ts";
 import { exists, Status, status, Target, targets } from "./repos.ts";
+import { dash, lines, Result } from "./result.ts";
 import { clone, Outcome, pull } from "./sync.ts";
 import { licenseText, releaseDate, releaseHash, version } from "./version.ts";
 import {
@@ -15,21 +19,6 @@ import {
   Workspace,
 } from "./workspace.ts";
 
-/** Result is what a command prints, and any failures met along the way.
- *
- * Example:
- *   const r: Result = { text: "a\n", data: { projects: ["a"] }, failures: [] };
- */
-type Result = {
-  text: string;
-  data: object;
-  failures: Failure[];
-  /** A closing line for standard error. */
-  summary?: string;
-  /** The exit code when nothing failed; 0 if absent. */
-  status?: number;
-};
-
 /** Command is one row of the command table. */
 type Command = {
   noun: string;
@@ -39,10 +28,6 @@ type Command = {
   writes?: boolean;
   run: (w: Workspace, args: string[], write: boolean) => Promise<Result>;
 };
-
-const lines = (rows: string[]) => rows.map((r) => r + "\n").join("");
-const dash = (v: string | number | null | undefined) =>
-  v === null || v === undefined || v === "" ? "-" : String(v);
 
 async function projectList(w: Workspace): Promise<Result> {
   const projects = [];
@@ -144,7 +129,7 @@ async function each<T extends { name: string }>(
     text: lines(repositories.map((r) => `${r.name}\t${r.result}`)),
     data: { repositories, counts },
     failures,
-    summary: Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", "),
+    notes: [Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")],
   };
 }
 
@@ -216,7 +201,7 @@ async function repoIgnore(
     text: lines(found.map((f) => f.path)),
     data: { directories: found, written },
     failures,
-    summary: write ? `${added.length} added` : `${found.length} not ignored`,
+    notes: [write ? `${added.length} added` : `${found.length} not ignored`],
     status: !write && found.length > 0 ? 1 : 0,
   };
 }
@@ -229,6 +214,15 @@ const commands: Command[] = [
   { noun: "repo", verb: "clone", maxArgs: Infinity, run: repoClone },
   { noun: "repo", verb: "pull", maxArgs: Infinity, run: repoPull },
   { noun: "repo", verb: "ignore", maxArgs: 0, writes: true, run: repoIgnore },
+  { noun: "deps", verb: "check", maxArgs: Infinity, run: depsCheck },
+  { noun: "release", verb: "order", maxArgs: 0, run: releaseOrder },
+  {
+    noun: "codemeta",
+    verb: "sync",
+    maxArgs: Infinity,
+    writes: true,
+    run: codemetaSync,
+  },
 ];
 
 const longOptions = ["help", "version", "license", "json", "write"];
@@ -315,7 +309,9 @@ async function dispatch(
     await Deno.stdout.write(new TextEncoder().encode(result.text));
   }
   for (const f of result.failures) console.error(`wk: ${f.message}`);
-  if (result.summary) console.error(`wk: ${result.summary}`);
+  for (const note of result.notes ?? []) {
+    if (note) console.error(`wk: ${note}`);
+  }
   return result.failures[0]?.code ?? result.status ?? 0;
 }
 

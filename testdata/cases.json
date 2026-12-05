@@ -985,5 +985,428 @@
     "stderrIncludes": [
       "--write"
     ]
+  },
+  {
+    "name": "help lists deps check",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "deps"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "deps check",
+      "modulePrefix"
+    ]
+  },
+  {
+    "name": "deps check lists what needs attention",
+    "workspace": "deps",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "deps.txt",
+    "stderrIncludes": [
+      "5 modules, 7 requirements checked, 2 stale",
+      "wk: fix: cd old && go get github.com/me/lib@v0.0.2 && go mod tidy"
+    ]
+  },
+  {
+    "name": "deps check from deep inside",
+    "workspace": "deps",
+    "cwd": "nest/tools",
+    "args": [
+      "deps",
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "deps.txt"
+  },
+  {
+    "name": "deps check lists all of a named project",
+    "workspace": "deps",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check",
+      "old",
+      "new"
+    ],
+    "exit": 1,
+    "stdout": "deps-named.txt"
+  },
+  {
+    "name": "deps check passes",
+    "workspace": "deps",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check",
+      "cur",
+      "new",
+      "other",
+      "docs"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "deps check as JSON",
+    "workspace": "deps",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check",
+      "cur",
+      "--json"
+    ],
+    "exit": 0,
+    "json": "deps.json"
+  },
+  {
+    "name": "deps check checks every name first",
+    "workspace": "deps",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check",
+      "old",
+      "unlisted"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "no project named unlisted"
+    ]
+  },
+  {
+    "name": "deps check a project not cloned",
+    "workspace": "deps",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check",
+      "ghost"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "ghost is not cloned"
+    ]
+  },
+  {
+    "name": "deps check continues past a missing repository",
+    "workspace": "depsfail",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check"
+    ],
+    "exit": 69,
+    "stdout": "depsfail.txt",
+    "stderrIncludes": [
+      "github.com/me/gone"
+    ]
+  },
+  {
+    "name": "deps check continues past a bad go.mod",
+    "workspace": "depsbad",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check"
+    ],
+    "exit": 65,
+    "stdout": "depsbad.txt",
+    "stderrIncludes": [
+      "no module line"
+    ]
+  },
+  {
+    "name": "deps check needs a configuration",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check"
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "wk.json",
+      "modulePrefix"
+    ]
+  },
+  {
+    "name": "deps check needs a module prefix",
+    "workspace": "noprefix",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check"
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "modulePrefix"
+    ]
+  },
+  {
+    "name": "deps check refuses a damaged configuration",
+    "workspace": "badconfig",
+    "cwd": ".",
+    "args": [
+      "deps",
+      "check",
+      "-j"
+    ],
+    "exit": 78,
+    "stdoutIncludes": [
+      "\"class\":\"config\""
+    ],
+    "stderrIncludes": [
+      "wk.json"
+    ]
+  },
+  {
+    "name": "help lists release order",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "release"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "release order"
+    ]
+  },
+  {
+    "name": "release order as Markdown",
+    "workspace": "release",
+    "cwd": ".",
+    "args": [
+      "release",
+      "order"
+    ],
+    "exit": 0,
+    "stdout": "release.md"
+  },
+  {
+    "name": "release order from deep inside",
+    "workspace": "release",
+    "cwd": "know/sem",
+    "args": [
+      "release",
+      "order"
+    ],
+    "exit": 0,
+    "stdout": "release.md"
+  },
+  {
+    "name": "release order as JSON",
+    "workspace": "release",
+    "cwd": ".",
+    "args": [
+      "release",
+      "order",
+      "-j"
+    ],
+    "exit": 0,
+    "json": "release.json"
+  },
+  {
+    "name": "release order with a cycle",
+    "workspace": "cycle",
+    "cwd": ".",
+    "args": [
+      "release",
+      "order"
+    ],
+    "exit": 65,
+    "stderrIncludes": [
+      "wk: dependency cycle"
+    ],
+    "stdoutIncludes": [
+      "No modules could be ordered."
+    ]
+  },
+  {
+    "name": "release order needs a repository",
+    "workspace": "releasebad",
+    "cwd": ".",
+    "args": [
+      "release",
+      "order"
+    ],
+    "exit": 66,
+    "stderrIncludes": [
+      "loose"
+    ],
+    "stdoutIncludes": [
+      "No modules need a release."
+    ]
+  },
+  {
+    "name": "release order takes no names",
+    "workspace": "release",
+    "cwd": ".",
+    "args": [
+      "release",
+      "order",
+      "fdx"
+    ],
+    "exit": 2
+  },
+  {
+    "name": "release order needs a configuration",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "release",
+      "order"
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "wk.json"
+    ]
+  },
+  {
+    "name": "help lists codemeta sync",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "codemeta"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "codemeta sync",
+      "--write"
+    ]
+  },
+  {
+    "name": "codemeta sync reports drift",
+    "workspace": "sync",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync"
+    ],
+    "exit": 1,
+    "stdout": "sync.txt",
+    "stderrIncludes": [
+      "wk: warning: bare",
+      "2 modules, 4 differences, 0 files written"
+    ]
+  },
+  {
+    "name": "codemeta sync writes only what differs",
+    "workspace": "sync",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync",
+      "--write"
+    ],
+    "exit": 0,
+    "stdout": "sync.txt",
+    "changed": {
+      "demo/codemeta.json": "{\n  \"name\": \"demo\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fountain >= 1.0.5\",\n    \"github.com/me/knowledge >= 0.0.33\"\n  ],\n  \"version\": \"0.0.1\"\n}\n"
+    },
+    "stderrIncludes": [
+      "4 differences, 1 files written",
+      "wk: next: cd demo && cmt codemeta.json version.go"
+    ]
+  },
+  {
+    "name": "codemeta sync as JSON",
+    "workspace": "sync",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync",
+      "demo",
+      "-jw"
+    ],
+    "exit": 0,
+    "json": "sync.json",
+    "changed": {
+      "demo/codemeta.json": "{\n  \"name\": \"demo\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fountain >= 1.0.5\",\n    \"github.com/me/knowledge >= 0.0.33\"\n  ],\n  \"version\": \"0.0.1\"\n}\n"
+    }
+  },
+  {
+    "name": "codemeta sync in step",
+    "workspace": "sync",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync",
+      "good",
+      "other"
+    ],
+    "exit": 0,
+    "stderrIncludes": [
+      "0 differences"
+    ]
+  },
+  {
+    "name": "codemeta sync a project without codemeta.json",
+    "workspace": "sync",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync",
+      "bare"
+    ],
+    "exit": 66,
+    "stderrIncludes": [
+      "bare/codemeta.json"
+    ]
+  },
+  {
+    "name": "codemeta sync continues past bad JSON",
+    "workspace": "syncbad",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync",
+      "-w"
+    ],
+    "exit": 65,
+    "changed": {
+      "demo/codemeta.json": "{\n  \"name\": \"demo\",\n  \"programmingLanguage\": [\n    \"Go >= 1.27.4\"\n  ],\n  \"softwareRequirements\": [\n    \"Go >= 1.27.4\",\n    \"github.com/me/fountain >= 1.0.5\",\n    \"github.com/me/knowledge >= 0.0.33\"\n  ],\n  \"version\": \"0.0.1\"\n}\n"
+    },
+    "stderrIncludes": [
+      "broken/codemeta.json"
+    ]
+  },
+  {
+    "name": "codemeta sync checks every name first",
+    "workspace": "sync",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync",
+      "demo",
+      "nosuch",
+      "-w"
+    ],
+    "exit": 1,
+    "stderrIncludes": [
+      "nosuch"
+    ]
+  },
+  {
+    "name": "codemeta sync needs a configuration",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "codemeta",
+      "sync"
+    ],
+    "exit": 78,
+    "stderrIncludes": [
+      "wk.json"
+    ]
   }
 ]

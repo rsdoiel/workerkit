@@ -1,0 +1,11 @@
+{
+  "name": "demo",
+  "programmingLanguage": [
+    "Go >= 1.27.3"
+  ],
+  "softwareRequirements": [
+    "Go >= 1.27.3",
+    "github.com/me/fountain >= 1.0.3"
+  ],
+  "version": "0.0.1"
+}

@@ -1,0 +1,5 @@
+{
+  "softwareRequirements": [
+    "Go >= 1.27"
+  ]
+}
