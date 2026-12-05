@@ -22,6 +22,10 @@ wk works in a workspace: the nearest directory, from the current one upward,
 that holds Experiments.md or Projects.md. A project is an entry in that
 file's definition lists.
 
+A file wk writes is written beside its place and then moved there, so that a
+run that fails leaves no file cut short. A run that is killed may leave a file
+ending .tmp.
+
 # COMMANDS
 
 help [TOPIC]
@@ -80,6 +84,18 @@ handoff new SLUG [PROJECT|workspace]
 -w, --write
 : make the changes a command reports; repo ignore and codemeta sync only
 
+--description TEXT
+: one line describing the project; project create only
+
+--section NAME
+: the project list heading for a new entry; project create only
+
+# PROGRAMS
+
+wk runs other programs, which must be on PATH: git for repo, deps, release and
+project create; go for release check of a Go project and for project create;
+cmt and kb for project create.
+
 # CONFIGURATION
 
 project create, deps, release and codemeta read wk.json at the workspace root:
@@ -105,7 +121,7 @@ immediately below it.
 : no project or repository of that name; no URL to clone; a repository that
   has diverged or whose local changes are in the way; a directory that is not
   ignored, a stale requirement, or a codemeta.json out of step, without
-  --write; a failed release check
+  --write; a failed release check; a directory project create cannot adopt
 
 2
 : bad command line, or unknown help topic
@@ -120,8 +136,8 @@ immediately below it.
   repository at the workspace root
 
 69
-: git is not available, a remote could not be reached, or go cannot be run
-  or reports no release version
+: a program wk needs is not available or fails, a remote could not be
+  reached, go reports no release version, or there is no knowledge base
 
 70
 : an unclassified error
@@ -184,9 +200,11 @@ again finishes what is missing. Source files are not added to a directory that
 has Go sources. Without --description, the one in codemeta.json is used.
 
 NAME is lowercase letters, digits and _, starting with a letter, and not a Go
-keyword, main or workspace. Everything is checked before anything is written; a
-later failure leaves what was done. Each item is printed as created, updated or
-kept. It does not commit, push or create a repository on a host.
+keyword, main or workspace. Everything is checked before anything is written,
+including that git, go, cmt and kb run and that the workspace has a knowledge
+base. A later failure leaves what was done, except that the files a failing cmt
+was asked for are removed. Each item is printed as created, updated or kept. It
+does not commit, push or create a repository on a host.
 `;
 
 const repo = `# NAME
@@ -271,7 +289,7 @@ error. The exit status is 1 if anything is stale.
 
 const release = `# NAME
 
-wk release — releasing Go modules
+wk release — release order and release checks
 
 # SYNOPSIS
 

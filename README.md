@@ -3,11 +3,12 @@
 `wk` is a command line tool for curating a workspace of projects, as listed in
 its `Experiments.md` or `Projects.md`.
 
-**Status: concept.** Commands to list projects and to check, clone and update
-their repositories, and to keep nested repositories out of the workspace
-repository, to create a Go module or program project, to check Go dependencies,
-release order and `codemeta.json`, to check a project before a release, and to
-start a hand-off, work.
+**Status: concept.** This is a prototype in Deno and TypeScript, to be ported to
+Go once its commands have settled, and they may still change. It lists projects;
+reports, clones and updates their repositories; keeps nested repositories out of
+the workspace repository; creates Go module and program projects; checks Go
+dependencies, release order and `codemeta.json`; checks a project before a
+release; and starts hand-offs. It has been tried on Linux only.
 
 ```
 wk help [TOPIC]
@@ -25,9 +26,26 @@ wk codemeta sync [NAME...] [--write]
 wk handoff new SLUG [PROJECT|workspace]
 ```
 
+`wk help` describes the commands, and `wk help index` lists its topics. The same
+text is in `wk.1.md` and the `wk-TOPIC.1.md` files.
+
+## Requirements
+
+`wk` runs other programs, which must be on `PATH`:
+
+| Program | Needed by |
+|---|---|
+| `git` | `repo`, `deps check`, `release`, `project create` |
+| `go` | `release check` of a Go project, `project create` |
+| [`cmt`](https://github.com/caltechlibrary/CMTools) | `project create` |
+| [`kb`](https://github.com/rsdoiel/knowledge), with a knowledge base in the workspace | `project create` |
+
+Building from source needs [Deno](https://deno.com/) 2.9 or later.
+
 ## Configuration
 
-The Go commands and `project create` read `wk.json` at the workspace root:
+The `deps`, `release` and `codemeta` commands and `project create` read
+`wk.json` at the workspace root:
 
 ```json
 {
@@ -40,7 +58,8 @@ The Go commands and `project create` read `wk.json` at the workspace root:
 }
 ```
 
-The Go commands need only `modulePrefix`.
+`licenseFile` is a file in the workspace holding the full text of the license.
+The `deps`, `release` and `codemeta` commands need only `modulePrefix`.
 
 ## Build
 
@@ -49,6 +68,15 @@ deno task build
 ```
 
 The program is written to `bin/wk`.
+
+```
+make help-pages
+make man
+```
+
+`make help-pages` rewrites the `.1.md` files from the help text; a test fails
+while they differ. `make man` renders them with
+[Pandoc](https://pandoc.org/) into `man/man1/`.
 
 ## Tests
 
