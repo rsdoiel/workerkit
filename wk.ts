@@ -3,6 +3,7 @@
 import { join } from "@std/path";
 import { asFailure, Failure, negative, usage } from "./errors.ts";
 import { topics } from "./help.ts";
+import { addEntries, entry, unignored } from "./ignore.ts";
 import { exists, Status, status, Target, targets } from "./repos.ts";
 import { clone, Outcome, pull } from "./sync.ts";
 import { licenseText, releaseDate, releaseHash, version } from "./version.ts";
@@ -25,6 +26,8 @@ type Result = {
   failures: Failure[];
   /** A closing line for standard error. */
   summary?: string;
+  /** The exit code when nothing failed; 0 if absent. */
+  status?: number;
 };
 
 /** Command is one row of the command table. */
@@ -32,7 +35,9 @@ type Command = {
   noun: string;
   verb: string;
   maxArgs: number;
-  run: (w: Workspace, args: string[]) => Promise<Result>;
+  /** Whether the command accepts --write. */
+  writes?: boolean;
+  run: (w: Workspace, args: string[], write: boolean) => Promise<Result>;
 };
 
 const lines = (rows: string[]) => rows.map((r) => r + "\n").join("");
@@ -180,6 +185,42 @@ async function repoPull(w: Workspace, args: string[]): Promise<Result> {
   return await each(wanted, args.length > 0, "current", pull);
 }
 
+async function repoIgnore(
+  w: Workspace,
+  _args: string[],
+  write: boolean,
+): Promise<Result> {
+  const failures: Failure[] = [];
+  const found = await unignored(w.root, (err) => failures.push(asFailure(err)));
+  let written = false;
+  const added: string[] = [];
+  if (write) {
+    const entries: string[] = [];
+    for (const f of found) {
+      try {
+        entries.push(entry(f.path));
+        added.push(f.path);
+      } catch (err) {
+        failures.push(asFailure(err));
+      }
+    }
+    try {
+      await addEntries(w.root, entries);
+      written = entries.length > 0;
+    } catch (err) {
+      failures.push(asFailure(err));
+      added.length = 0;
+    }
+  }
+  return {
+    text: lines(found.map((f) => f.path)),
+    data: { directories: found, written },
+    failures,
+    summary: write ? `${added.length} added` : `${found.length} not ignored`,
+    status: !write && found.length > 0 ? 1 : 0,
+  };
+}
+
 /** The command table: usage checks and dispatch come from it. */
 const commands: Command[] = [
   { noun: "project", verb: "list", maxArgs: 0, run: projectList },
@@ -187,9 +228,10 @@ const commands: Command[] = [
   { noun: "repo", verb: "status", maxArgs: 1, run: repoStatus },
   { noun: "repo", verb: "clone", maxArgs: Infinity, run: repoClone },
   { noun: "repo", verb: "pull", maxArgs: Infinity, run: repoPull },
+  { noun: "repo", verb: "ignore", maxArgs: 0, writes: true, run: repoIgnore },
 ];
 
-const longOptions = ["help", "version", "license", "json"];
+const longOptions = ["help", "version", "license", "json", "write"];
 
 /** parseArgs separates options, which may appear anywhere, from words.
  *
@@ -259,8 +301,12 @@ async function dispatch(
   if (args.length > command.maxArgs) {
     throw usage(`too many arguments for ${noun} ${verb}`);
   }
+  const write = options.has("write");
+  if (write && !command.writes) {
+    throw usage(`--write does not apply to ${noun} ${verb}`);
+  }
   const w = await findWorkspace(await Deno.realPath(Deno.cwd()));
-  const result = await command.run(w, args);
+  const result = await command.run(w, args, write);
   const errors = result.failures.map(errorObject);
   if (options.has("json")) {
     const data = errors.length ? { ...result.data, errors } : result.data;
@@ -270,7 +316,7 @@ async function dispatch(
   }
   for (const f of result.failures) console.error(`wk: ${f.message}`);
   if (result.summary) console.error(`wk: ${result.summary}`);
-  return result.failures[0]?.code ?? 0;
+  return result.failures[0]?.code ?? result.status ?? 0;
 }
 
 const errorObject = (f: Failure) => ({

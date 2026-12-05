@@ -42,6 +42,9 @@ repo clone [NAME...]
 repo pull [NAME...]
 : fetch and fast-forward clones
 
+repo ignore [--write]
+: nested repositories that .gitignore misses
+
 # OPTIONS
 
 -h, --help
@@ -56,6 +59,9 @@ repo pull [NAME...]
 -j, --json
 : write results, and failures, as JSON
 
+-w, --write
+: make the changes a command reports; repo ignore only
+
 # EXIT STATUS
 
 0
@@ -63,7 +69,8 @@ repo pull [NAME...]
 
 1
 : no project or repository of that name; no URL to clone; a repository that
-  has diverged or whose local changes are in the way
+  has diverged or whose local changes are in the way; a directory that is not
+  ignored, without --write
 
 2
 : bad command line, or unknown help topic
@@ -72,13 +79,17 @@ repo pull [NAME...]
 : a codemeta.json or a repository could not be read, or a URL is unsupported
 
 66
-: no workspace, or a named input is missing
+: no workspace, a named input is missing, or repo ignore found no Git
+  repository at the workspace root
 
 69
 : git is not available, or a clone or fetch could not be completed
 
 70
 : an unclassified error
+
+74
+: a write failed
 
 77
 : the system refused access
@@ -120,6 +131,8 @@ wk repo clone [NAME...]
 
 wk repo pull [NAME...]
 
+wk repo ignore [--write]
+
 # DESCRIPTION
 
 repo status prints tab-separated name, state, branch, ahead, behind and kind,
@@ -155,6 +168,13 @@ every project is attempted; the exit status is that of the first failure. Each
 project with something to say gets a tab-separated name and result line;
 present and current are listed only for projects named. Counts go to standard
 error.
+
+repo ignore looks below the workspace root for directories holding .git or
+.ignore_this that git does not ignore, and prints their paths, exiting 1 if
+there are any. It looks inside neither those, nor ignored directories, nor
+symbolic links; submodules are left alone, and a personal exclude file does not
+count. With --write it appends an anchored entry for each to .gitignore,
+keeping the text already there.
 `;
 
 const index = `# TOPICS
@@ -166,7 +186,7 @@ project
 : listing and showing projects
 
 repo
-: the state, cloning and updating of repositories
+: the state, cloning, updating and ignoring of repositories
 `;
 
 /** The help topics by name; the empty name is the main page. */

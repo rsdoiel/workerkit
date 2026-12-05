@@ -1,5 +1,5 @@
 // repos.ts finds the Git repositories of a workspace and reads their state.
-// Nothing here changes a repository or contacts a remote; sync.ts does that.
+// Nothing here changes a repository or contacts a remote on its own.
 import { dirname, join } from "@std/path";
 import { badData, Failure } from "./errors.ts";
 import { isDirectory, Workspace } from "./workspace.ts";
@@ -145,9 +145,14 @@ export function parseStatus(
 /** GitResult is how a git command ended.
  *
  * Example:
- *   const r: GitResult = { success: false, stdout: "", reason: "fatal: no" };
+ *   const r: GitResult = { success: false, code: 128, stdout: "", reason: "fatal: no" };
  */
-export type GitResult = { success: boolean; stdout: string; reason: string };
+export type GitResult = {
+  success: boolean;
+  code: number;
+  stdout: string;
+  reason: string;
+};
 
 /** git runs a git command in a directory. Git answers only for that
  * directory's repository, speaks English and never prompts on the terminal.
@@ -155,6 +160,7 @@ export type GitResult = { success: boolean; stdout: string; reason: string };
  * Parameters:
  *   dir (string) — the directory to run in
  *   args (string[]) — the arguments to git
+ *   input (string) — what to give git on standard input, if anything
  *
  * Returns:
  *   Promise<GitResult> — reason is the line of standard error that best
@@ -163,7 +169,11 @@ export type GitResult = { success: boolean; stdout: string; reason: string };
  * Example:
  *   (await git(root, ["fetch", "-q"])).success;
  */
-export async function git(dir: string, args: string[]): Promise<GitResult> {
+export async function git(
+  dir: string,
+  args: string[],
+  input?: string,
+): Promise<GitResult> {
   // Variables set by a calling Git hook must not redirect us, and a damaged
   // .git must not let Git answer for the repository above.
   const env = Deno.env.toObject();
@@ -175,13 +185,22 @@ export async function git(dir: string, args: string[]): Promise<GitResult> {
   env.LC_ALL = "C";
   let out: Deno.CommandOutput;
   try {
-    out = await new Deno.Command("git", {
+    const child = new Deno.Command("git", {
       args,
       cwd: dir,
       clearEnv: true,
       env,
-      stdin: "null",
-    }).output();
+      stdin: input === undefined ? "null" : "piped",
+      stdout: "piped",
+      stderr: "piped",
+    }).spawn();
+    const done = child.output();
+    if (input !== undefined) {
+      const writer = child.stdin.getWriter();
+      await writer.write(new TextEncoder().encode(input));
+      await writer.close();
+    }
+    out = await done;
   } catch (err) {
     if (err instanceof Deno.errors.NotFound) {
       throw new Failure("git was not found", "unavailable", 69);
@@ -192,6 +211,7 @@ export async function git(dir: string, args: string[]): Promise<GitResult> {
   const errors = decode(out.stderr).trim().split("\n");
   return {
     success: out.success,
+    code: out.code,
     stdout: decode(out.stdout),
     reason: errors.find((l) => /^(fatal|error):/.test(l)) ?? errors[0],
   };

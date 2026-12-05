@@ -1,0 +1,33 @@
+{
+  "directories": [
+    {
+      "path": "aocx",
+      "marker": ".git"
+    },
+    {
+      "path": "deep/a/b",
+      "marker": ".git"
+    },
+    {
+      "path": "listed",
+      "marker": ".git"
+    },
+    {
+      "path": "marked",
+      "marker": ".ignore_this"
+    },
+    {
+      "path": "negback",
+      "marker": ".git"
+    },
+    {
+      "path": "outer",
+      "marker": ".git"
+    },
+    {
+      "path": "w[1]",
+      "marker": ".git"
+    }
+  ],
+  "written": false
+}

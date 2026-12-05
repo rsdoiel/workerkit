@@ -1035,5 +1035,438 @@
         ]
       ]
     }
+  ],
+  "ignore": [
+    {
+      "dir": "listed",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "deep/a/b",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "done",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "pat-x",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "Hold/r",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "aoc",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "aocx",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "negback",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "w[1]",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "outer/inner",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "outer",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": "mod",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "*.bak\n/done\npat-*\n/Hold\n/aoc\n/neg*\n!/negback\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "Experiments.md",
+          ".gitignore",
+          "mod"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "root"
+        ]
+      ]
+    }
+  ],
+  "ignorebare": [
+    {
+      "dir": "y",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "/x"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "ignorenew": [
+    {
+      "dir": "y",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
+  ],
+  "ignoreclean": [
+    {
+      "dir": "y",
+      "before": {
+        "f.txt": "x\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ],
+        [
+          "add",
+          "-A"
+        ],
+        [
+          "commit",
+          "-q",
+          "-m",
+          "one"
+        ]
+      ]
+    },
+    {
+      "dir": ".",
+      "before": {
+        ".gitignore": "/y\n"
+      },
+      "steps": [
+        [
+          "init",
+          "-q",
+          "-b",
+          "main"
+        ]
+      ]
+    }
   ]
 }

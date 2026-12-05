@@ -71,6 +71,7 @@ function command(args: string[]): [string, string[]] {
     "--config",
     join(here, "deno.json"),
     "--allow-read",
+    "--allow-write",
     "--allow-env",
     "--allow-run=git",
     join(here, "wk.ts"),

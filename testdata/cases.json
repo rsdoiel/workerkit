@@ -836,5 +836,154 @@
     "stderrIncludes": [
       "wk: autostash"
     ]
+  },
+  {
+    "name": "help lists ignore",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "help",
+      "repo"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "repo ignore",
+      "--write"
+    ]
+  },
+  {
+    "name": "ignore reports what is not ignored",
+    "workspace": "ignore",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore"
+    ],
+    "exit": 1,
+    "stdout": "ignore.txt",
+    "stderrIncludes": [
+      "7 not ignored"
+    ]
+  },
+  {
+    "name": "ignore from deep inside",
+    "workspace": "ignore",
+    "cwd": "deep/a",
+    "args": [
+      "repo",
+      "ignore"
+    ],
+    "exit": 1,
+    "stdout": "ignore.txt"
+  },
+  {
+    "name": "ignore as JSON",
+    "workspace": "ignore",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore",
+      "--json"
+    ],
+    "exit": 1,
+    "json": "ignore.json"
+  },
+  {
+    "name": "ignore writes anchored entries",
+    "workspace": "ignore",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore",
+      "--write"
+    ],
+    "exit": 0,
+    "stdout": "ignore.txt",
+    "changed": {
+      ".gitignore": "*.bak\n/done\npat-*\n/Hold\n/aoc\n/neg*\n!/negback\n\n# added by wk repo ignore\n/aocx\n/deep/a/b\n/listed\n/marked\n/negback\n/outer\n/w\\[1]\n"
+    },
+    "stderrIncludes": [
+      "7 added"
+    ]
+  },
+  {
+    "name": "ignore ends an unfinished line",
+    "workspace": "ignorebare",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore",
+      "-w"
+    ],
+    "exit": 0,
+    "changed": {
+      ".gitignore": "/x\n\n# added by wk repo ignore\n/y\n"
+    }
+  },
+  {
+    "name": "ignore creates .gitignore",
+    "workspace": "ignorenew",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore",
+      "--write"
+    ],
+    "exit": 0,
+    "changed": {
+      ".gitignore": "# added by wk repo ignore\n/y\n"
+    }
+  },
+  {
+    "name": "ignore with nothing to add",
+    "workspace": "ignoreclean",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore",
+      "--write"
+    ],
+    "exit": 0,
+    "stderrIncludes": [
+      "0 added"
+    ]
+  },
+  {
+    "name": "ignore needs a repository",
+    "workspace": "clone",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore"
+    ],
+    "exit": 66,
+    "stderrIncludes": [
+      "not a Git repository"
+    ]
+  },
+  {
+    "name": "ignore takes no names",
+    "workspace": "ignoreclean",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "ignore",
+      "y"
+    ],
+    "exit": 2
+  },
+  {
+    "name": "status takes no --write",
+    "workspace": "ignoreclean",
+    "cwd": ".",
+    "args": [
+      "repo",
+      "status",
+      "--write"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "--write"
+    ]
   }
 ]

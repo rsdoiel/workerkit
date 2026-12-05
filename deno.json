@@ -1,7 +1,7 @@
 {
   "tasks": {
     "test": "deno test --allow-read --allow-write --allow-env --allow-run",
-    "build": "deno compile --allow-read --allow-env --allow-run=git --output bin/wk wk.ts",
+    "build": "deno compile --allow-read --allow-write --allow-env --allow-run=git --output bin/wk wk.ts",
     "version.ts": "cmt codemeta.json version.ts"
   },
   "imports": {
