@@ -310,7 +310,8 @@ date
 : datePublished and dateModified are today
 
 installer
-: installer.sh and installer.ps1, where present, carry the version
+: installer.sh and installer.ps1, where present, default to the version or to
+  latest
 
 tag
 : the version is not yet tagged here or on origin

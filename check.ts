@@ -291,8 +291,8 @@ export async function releaseCheck(
         if (text === undefined) continue;
         applies = true;
         const has = text.match(/VERSION *= *"([^"]*)"/)?.[1];
-        if (has !== v) {
-          found.push(`${file} has ${has ?? "no version"}, not ${v}`);
+        if (has !== v && has !== "latest") {
+          found.push(`${file} has ${has ?? "no version"}, not ${v} or latest`);
         }
       }
       return applies ? found : undefined;
