@@ -68,7 +68,7 @@ var ported = map[string]bool{}
 
 // portedNouns lists the first words of the cases that run; "" stands for a
 // case that names no command, such as --version.
-var portedNouns = map[string]bool{"": true}
+var portedNouns = map[string]bool{"": true, "help": true, "version": true, "license": true}
 
 var wkBin string
 
@@ -409,13 +409,8 @@ func TestCases(t *testing.T) {
 			noun := firstWord(c.Args)
 			// WK_ALL runs every case, to check this harness against the
 			// TypeScript prototype's executable.
-			if os.Getenv("WK_ALL") == "" && (!portedNouns[noun] || noun == "help") {
+			if os.Getenv("WK_ALL") == "" && !portedNouns[noun] {
 				t.Skipf("%q is not ported yet", noun)
-			}
-			for _, a := range c.Args {
-				if os.Getenv("WK_ALL") == "" && (a == "--help" || a == "-h") {
-					t.Skip("help is not ported yet")
-				}
 			}
 			runCase(t, c, repos, linked)
 		})

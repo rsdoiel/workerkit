@@ -1,4 +1,4 @@
-%wk-repo(1) user manual | version 0.0.0 
+%wk-repo(1) user manual | version 0.0.0 55b2f17
 % R. S. Doiel
 % 2026-12-05
 

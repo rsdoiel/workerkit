@@ -119,11 +119,6 @@ func marshal(v any) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// help prints a help topic. The topics arrive with the help phase of the port.
-func help(stdout io.Writer, topic string) error {
-	return workerkit.Usage("no help topic " + topic)
-}
-
 func dispatch(options map[string]string, words []string, stdout, stderr io.Writer) (int, error) {
 	var noun, verb string
 	var args []string
@@ -134,12 +129,14 @@ func dispatch(options map[string]string, words []string, stdout, stderr io.Write
 		verb = words[1]
 		args = words[2:]
 	}
-	_, helpAsked := options["help"]
 	switch {
-	case helpAsked:
+	case has(options, "help"):
+		if _, ok := topics[noun]; !ok {
+			noun = ""
+		}
 		return 0, help(stdout, noun)
 	case has(options, "version"):
-		fmt.Fprintln(stdout, trimEnd(fmt.Sprintf("wk %s %s %s", workerkit.Version, workerkit.ReleaseDate, workerkit.ReleaseHash)))
+		fmt.Fprintln(stdout, versionLine())
 		return 0, nil
 	case has(options, "license"):
 		fmt.Fprint(stdout, workerkit.LicenseText)
@@ -151,6 +148,8 @@ func dispatch(options map[string]string, words []string, stdout, stderr io.Write
 			return 0, workerkit.Usage("help takes at most one TOPIC")
 		}
 		return 0, help(stdout, verb)
+	case noun == "version" || noun == "license":
+		return 0, plain(noun, words[1:], options, stdout)
 	}
 	known := false
 	for _, c := range commands {
@@ -250,4 +249,38 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stderr, "wk: %s\n", f.Message)
 	return f.Code
+}
+
+/** plain carries out the verbs version and license, which print the same text
+ * as the options of those names.
+ *
+ * Parameters:
+ *   verb (string) — "version" or "license"
+ *   args ([]string) — the words after the verb; there must be none
+ *   options (map[string]string) — the options given; none apply
+ *   stdout (io.Writer) — where the text goes
+ *
+ * Returns:
+ *   error — a usage Failure for an argument or an option
+ *
+ * Example:
+ *   plain("version", nil, map[string]string{}, os.Stdout)
+ */
+func plain(verb string, args []string, options map[string]string, stdout io.Writer) error {
+	if len(args) > 0 {
+		return workerkit.Usage(verb + " takes no arguments")
+	}
+	for name := range options {
+		return workerkit.Usage(fmt.Sprintf("--%s does not apply to %s", name, verb))
+	}
+	if verb == "version" {
+		fmt.Fprintln(stdout, versionLine())
+	} else {
+		fmt.Fprint(stdout, workerkit.LicenseText)
+	}
+	return nil
+}
+
+func versionLine() string {
+	return trimEnd(fmt.Sprintf("wk %s %s %s", workerkit.Version, workerkit.ReleaseDate, workerkit.ReleaseHash))
 }

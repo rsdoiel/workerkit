@@ -39,6 +39,43 @@
     ]
   },
   {
+    "name": "version verb",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "version"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "wk 0.0.0"
+    ]
+  },
+  {
+    "name": "license verb",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "license"
+    ],
+    "exit": 0,
+    "stdoutIncludes": [
+      "GNU AFFERO"
+    ]
+  },
+  {
+    "name": "version takes no arguments",
+    "workspace": "empty",
+    "cwd": ".",
+    "args": [
+      "version",
+      "extra"
+    ],
+    "exit": 2,
+    "stderrIncludes": [
+      "takes no arguments"
+    ]
+  },
+  {
     "name": "no arguments is a usage error",
     "workspace": "lab",
     "cwd": ".",

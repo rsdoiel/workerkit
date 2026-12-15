@@ -1,4 +1,4 @@
-%wk-index(1) user manual | version 0.0.0 
+%wk-index(1) user manual | version 0.0.0 55b2f17
 % R. S. Doiel
 % 2026-12-05
 

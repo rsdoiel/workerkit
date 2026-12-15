@@ -1,4 +1,4 @@
-%wk(1) user manual | version 0.0.0 
+%wk(1) user manual | version 0.0.0 55b2f17
 % R. S. Doiel
 % 2026-12-05
 
@@ -24,6 +24,12 @@ ending .tmp.
 
 help [TOPIC]
 : this page, or a topic; "wk help index" lists the topics
+
+version
+: the version, the same as --version
+
+license
+: the license, the same as --license
 
 project list
 : the listed projects, one per line

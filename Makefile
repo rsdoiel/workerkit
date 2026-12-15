@@ -11,7 +11,7 @@ PREFIX = $(HOME)
 COMPILE = --quiet --allow-read --allow-write --allow-env --allow-run=git,go,cmt,kb --include templates
 
 # The manual pages are the help text of the sources.
-HELP = deno run --config deno.json wk.ts help
+HELP = go run ./cmd/wk help
 
 # Without these, pandoc turns --option into a dash and reads [NAME] as a link
 # to the NAME heading.
