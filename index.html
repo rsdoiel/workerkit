@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="index.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="workerkit">workerkit</h1>
+<p><code>wk</code> is a command line tool for curating a workspace of
+projects, as listed in its <code>Experiments.md</code> or
+<code>Projects.md</code>.</p>
+<p><strong>Status: wip.</strong> Its commands may still change. It lists
+projects; reports, clones and updates their repositories; keeps nested
+repositories out of the workspace repository; creates Go module and
+program projects; checks Go dependencies, release order and
+<code>codemeta.json</code>; checks a project before a release; starts
+hand-offs; and synchronizes a <code>TODO.md</code> with GitHub issues.
+It has been tried on Linux only.</p>
+<pre><code>wk help [TOPIC]
+wk project list
+wk project show [NAME]
+wk project create NAME go module|cli [--description TEXT] [--section NAME]
+wk repo status [NAME]
+wk repo clone [NAME...]
+wk repo pull [NAME...]
+wk repo ignore [--write]
+wk deps check [NAME...]
+wk release order
+wk release check [NAME]
+wk codemeta sync [NAME...] [--write]
+wk handoff new SLUG [PROJECT|workspace]
+wk todo sync
+wk todo diff
+wk todo check</code></pre>
+<p><code>wk help</code> describes the commands, and
+<code>wk help index</code> lists its topics. The same text is in
+<code>wk.1.md</code> and the <code>wk-TOPIC.1.md</code> files.</p>
+<p>See <a href="INSTALL.html">INSTALL.md</a> to install it.</p>
+<h2 id="requirements">Requirements</h2>
+<p><code>wk</code> runs other programs, which must be on
+<code>PATH</code>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Program</th>
+<th scope="col">Needed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git</code></td>
+<td><code>repo</code>, <code>deps check</code>, <code>release</code>,
+<code>project create</code></td>
+</tr>
+<tr>
+<td><code>go</code></td>
+<td><code>release check</code> of a Go project,
+<code>project create</code></td>
+</tr>
+<tr>
+<td><a href="https://cli.github.com/"><code>gh</code></a></td>
+<td><code>todo sync</code>, <code>todo diff</code></td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/caltechlibrary/CMTools"><code>cmt</code></a></td>
+<td><code>project create</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/rsdoiel/knowledge"><code>kb</code></a>,
+with a knowledge base in the workspace</td>
+<td><code>project create</code></td>
+</tr>
+</tbody>
+</table>
+<p>Building from source needs <a href="https://go.dev/">Go</a> 1.27.4 or
+later.</p>
+<h2 id="todo.md">TODO.md</h2>
+<p>The <code>todo</code> verbs work on the <code>TODO.md</code> in the
+current directory, in or out of a workspace. They came from the separate
+<code>todo</code> program, which is superseded by them. <a
+href="TODO_SPEC.html">TODO_SPEC.md</a> is the specification, and
+<code>wk help todo</code> and <code>wk help todofile</code> say how to
+use it.</p>
+<h2 id="configuration">Configuration</h2>
+<p>The <code>deps</code>, <code>release</code> and <code>codemeta</code>
+commands and <code>project create</code> read <code>wk.json</code> at
+the workspace root:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;modulePrefix&quot;</span><span class="fu">:</span> <span class="st">&quot;github.com/NAME/&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;copyrightHolder&quot;</span><span class="fu">:</span> <span class="st">&quot;A. Author&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;author&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;Person&quot;</span><span class="fu">,</span> <span class="dt">&quot;givenName&quot;</span><span class="fu">:</span> <span class="st">&quot;A.&quot;</span><span class="fu">,</span> <span class="dt">&quot;familyName&quot;</span><span class="fu">:</span> <span class="st">&quot;Author&quot;</span> <span class="fu">}</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;https://www.gnu.org/licenses/agpl-3.0.txt&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;licenseFile&quot;</span><span class="fu">:</span> <span class="st">&quot;templates/license.txt&quot;</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;section&quot;</span><span class="fu">:</span> <span class="st">&quot;Tools&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>licenseFile</code> is a file in the workspace holding the full
+text of the license. The <code>deps</code>, <code>release</code> and
+<code>codemeta</code> commands need only <code>modulePrefix</code>.</p>
+<h2 id="build">Build</h2>
+<pre><code>make build</code></pre>
+<p>The program is written to <code>bin/wk</code>.</p>
+<pre><code>make help-pages
+make man</code></pre>
+<p><code>make help-pages</code> rewrites the <code>.1.md</code> files
+from the help text; a test fails while they differ.
+<code>make man</code> renders them with <a
+href="https://pandoc.org/">Pandoc</a> into <code>man/man1/</code>.</p>
+<h2 id="releasing">Releasing</h2>
+<p>Set the version, release notes and dates in
+<code>codemeta.json</code>, then:</p>
+<pre><code>make generate     # derived files, installers and manual pages
+git commit, git push
+make release      # release check, tests, and the archives in dist/
+./release.bash    # asks, then drafts the release on GitHub</code></pre>
+<h2 id="website">Website</h2>
+<p>The documentation is a Markdown site, also built as HTML, for GitHub
+Pages at <a href="https://rsdoiel.github.io/workerkit/"
+class="uri">https://rsdoiel.github.io/workerkit/</a>.</p>
+<pre><code>make website      # HTML pages, index.md, .nojekyll and .well-known/toc.opml
+make publish      # runs publish.bash, which commits, pushes and merges into gh-pages</code></pre>
+<p><code>website.mak</code> lists the pages by name;
+<code>site_test.go</code> fails when a page is missing from the list or
+a built file is out of date. <code>website.ps1</code> and
+<code>publish.ps1</code> are the PowerShell versions and have not been
+run.</p>
+<h2 id="tests">Tests</h2>
+<pre><code>make test</code></pre>
+<p>The cases are plain files under <code>testdata/</code> and run
+<code>wk</code> as a program. Set <code>WK_BIN</code> to test a built
+executable instead.</p>
+<h2 id="license">License</h2>
+<p>See <a href="LICENSE">LICENSE</a>.</p>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="index.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

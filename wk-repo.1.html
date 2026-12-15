@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="wk-repo.1.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>wk repo — the Git repositories of a workspace</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>wk repo status <a href="#name">NAME</a></p>
+<p>wk repo clone [NAME…]</p>
+<p>wk repo pull [NAME…]</p>
+<p>wk repo ignore [–write]</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>repo status prints tab-separated name, state, branch, ahead, behind
+and kind, with “-” for a value that is absent. It reports the workspace
+repository (named “.”), then every listed project, then unlisted
+repositories, named by path.</p>
+<p>The state is clean, dirty (including untracked files), not-git or
+missing. Ahead and behind compare with the upstream as last fetched; no
+remote is contacted, and nothing is changed.</p>
+<p>Unlisted repositories are searched for three levels deep, skipping
+hidden directories, Reference, tmp, node_modules, vendor and testdata.
+Symbolic links are not followed.</p>
+<p>A repository that cannot be read is reported on standard error; the
+others are still listed.</p>
+<p>repo clone clones listed projects that have a URL and no directory
+into the directory named after the project; without NAME, all of them.
+https URLs at GitHub, Codeberg, GitLab and Bitbucket are cloned over
+SSH. Other https, ssh and git@host: URLs are used as written; anything
+else is refused. The results are cloned, present, no-url and failed.</p>
+<p>repo pull fetches, then fast-forwards the current branch to its
+upstream. It never merges, rebases or discards local changes. Without
+NAME it takes every listed project that is a clone; NAME may be anything
+repo status reports, including “.” and unlisted repositories. The
+results are updated, current, no-upstream, diverged, blocked and
+failed.</p>
+<p>Both act without asking. Every name is checked before anything is
+done, then every project is attempted; the exit status is that of the
+first failure. Each project with something to say gets a tab-separated
+name and result line; present and current are listed only for projects
+named. Counts go to standard error.</p>
+<p>repo ignore looks below the workspace root for directories holding
+.git or .ignore_this that git does not ignore, and prints their paths,
+exiting 1 if there are any. It looks inside neither those, nor ignored
+directories, nor symbolic links; submodules are left alone, and a
+personal exclude file does not count. With –write it appends an anchored
+entry for each to .gitignore, keeping the text already there.</p>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="wk-repo.1.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

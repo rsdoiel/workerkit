@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="wk-release.1.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>wk release — release order and release checks</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>wk release order</p>
+<p>wk release check <a href="#name">NAME</a></p>
+<h1 id="description">DESCRIPTION</h1>
+<p>release order writes, as Markdown, the modules that need a release,
+ordered so that each needs only one. A released module is listed when a
+direct requirement was added, removed or changed since its latest
+release tag, or when it directly requires a listed module. A module
+follows every listed module it requires; modules of one stage are
+independent. Modules never released are named apart.</p>
+<p>Tags are read from the local clones, so fetch them first if releases
+were made elsewhere. The go.mod compared is the one in the working tree.
+Nothing is changed.</p>
+<p>release check says whether a listed, cloned project is consistent for
+release; without NAME, the one containing the current directory. It
+writes nothing, and asks origin about the tag and the branch. The
+version meant is that of codemeta.json. Every check is run:</p>
+<dl>
+<dt>version</dt>
+<dd>
+codemeta.json has a version
+</dd>
+<dt>version-file</dt>
+<dd>
+version.go and version.ts, where present, carry it; go.mod needs
+version.go, and deno.json without a go.mod needs version.ts
+</dd>
+<dt>citation</dt>
+<dd>
+CITATION.cff carries the version, and datePublished as date-released
+</dd>
+<dt>date</dt>
+<dd>
+datePublished and dateModified are today
+</dd>
+<dt>installer</dt>
+<dd>
+installer.sh and installer.ps1, where present, default to the version or
+to latest
+</dd>
+<dt>tag</dt>
+<dd>
+the version is not yet tagged here or on origin
+</dd>
+<dt>notes</dt>
+<dd>
+releaseNotes is written, and differs from that at the highest v* tag
+</dd>
+<dt>requirements</dt>
+<dd>
+codemeta sync would report no difference
+</dd>
+<dt>go-version</dt>
+<dd>
+go.mod’s go line is not older than the Go in use, and modules one level
+below state the same
+</dd>
+<dt>committed</dt>
+<dd>
+tracked files have no uncommitted changes, and HEAD is the tip of the
+same branch on origin. Untracked files that are not ignored are warned
+about
+</dd>
+</dl>
+<p>It prints a tab-separated check and message for each failure; –json
+lists every check as ok, failed, skipped (it does not apply) or error
+(it could not be run). The exit status is 1 if a check fails. When one
+cannot be run, the others still are, and the status is that of the
+error.</p>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="wk-release.1.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

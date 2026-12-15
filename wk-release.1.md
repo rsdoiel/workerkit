@@ -1,6 +1,11 @@
-%wk-release(1) user manual | version 0.0.1 2595044
-% R. S. Doiel
-% 2026-12-15
+---
+title: wk-release
+section: 1
+header: user manual
+footer: version 0.0.1 2595044
+date: 2026-12-15
+author: R. S. Doiel
+---
 
 # NAME
 

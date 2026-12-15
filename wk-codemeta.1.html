@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="wk-codemeta.1.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>wk codemeta — codemeta.json and go.mod</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>wk codemeta sync [NAME…] [–write]</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>codemeta sync reports where softwareRequirements differs from go.mod:
+the Go version and each direct requirement on a module under
+modulePrefix. An indirect requirement is updated if listed and never
+added; nothing is removed. A “Go &gt;=” entry in programmingLanguage
+follows the Go version.</p>
+<p>It prints tab-separated directory, add or update, member, old value
+and new value, and exits 1 if there are any. With –write it rewrites
+only the members that differ, and names the cmt command that regenerates
+derived files.</p>
+<p>A missing codemeta.json is warned about, but is an error at the root
+of a project named.</p>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="wk-codemeta.1.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

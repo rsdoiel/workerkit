@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="wk.1.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>wk — curate a workspace of projects</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>wk <a href="#options">OPTIONS</a> NOUN VERB [PARAMETERS]</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>wk works in a workspace: the nearest directory, from the current one
+upward, that holds Experiments.md or Projects.md. A project is an entry
+in that file’s definition lists.</p>
+<p>A file wk writes is written beside its place and then moved there, so
+that a run that fails leaves no file cut short. A run that is killed may
+leave a file ending .tmp.</p>
+<h1 id="commands">COMMANDS</h1>
+<dl>
+<dt>help [TOPIC]</dt>
+<dd>
+this page, or a topic; “wk help index” lists the topics
+</dd>
+<dt>version</dt>
+<dd>
+the version, the same as –version
+</dd>
+<dt>license</dt>
+<dd>
+the license, the same as –license
+</dd>
+<dt>project list</dt>
+<dd>
+the listed projects, one per line
+</dd>
+<dt>project show <a href="#name">NAME</a></dt>
+<dd>
+one project; without NAME, the one containing the current directory
+</dd>
+<dt>project create NAME go module|cli [–description TEXT] [–section
+NAME]</dt>
+<dd>
+set up a new project, or adopt a directory
+</dd>
+<dt>repo status <a href="#name">NAME</a></dt>
+<dd>
+the state of the workspace’s repositories
+</dd>
+<dt>repo clone [NAME…]</dt>
+<dd>
+clone listed projects that are missing
+</dd>
+<dt>repo pull [NAME…]</dt>
+<dd>
+fetch and fast-forward clones
+</dd>
+<dt>repo ignore [–write]</dt>
+<dd>
+nested repositories that .gitignore misses
+</dd>
+<dt>deps check [NAME…]</dt>
+<dd>
+requirements on your own Go modules that are out of date
+</dd>
+<dt>release order</dt>
+<dd>
+the Go modules that need a release, in order
+</dd>
+<dt>release check <a href="#name">NAME</a></dt>
+<dd>
+where a project is not consistent for release
+</dd>
+<dt>codemeta sync [NAME…] [–write]</dt>
+<dd>
+bring codemeta.json into step with go.mod
+</dd>
+<dt>handoff new SLUG [PROJECT|workspace]</dt>
+<dd>
+start a hand-off and point STATE.md at it
+</dd>
+<dt>todo sync</dt>
+<dd>
+synchronize TODO.md here with GitHub issues
+</dd>
+<dt>todo diff</dt>
+<dd>
+what todo sync would change; changes nothing
+</dd>
+<dt>todo check</dt>
+<dd>
+whether TODO.md can be read, and what in it is tied to GitHub
+</dd>
+</dl>
+<h1 id="options">OPTIONS</h1>
+<dl>
+<dt>-h, –help</dt>
+<dd>
+display help
+</dd>
+<dt>-v, –version</dt>
+<dd>
+display the version
+</dd>
+<dt>-l, –license</dt>
+<dd>
+display the license
+</dd>
+<dt>-j, –json</dt>
+<dd>
+write results, and failures, as JSON
+</dd>
+<dt>-w, –write</dt>
+<dd>
+make the changes a command reports; repo ignore and codemeta sync only
+</dd>
+<dt>–description TEXT</dt>
+<dd>
+one line describing the project; project create only
+</dd>
+<dt>–section NAME</dt>
+<dd>
+the project list heading for a new entry; project create only
+</dd>
+</dl>
+<h1 id="programs">PROGRAMS</h1>
+<p>wk runs other programs, which must be on PATH: git for repo, deps,
+release and project create; go for release check of a Go project and for
+project create; cmt and kb for project create; gh for todo sync and todo
+diff. The todo verbs work on the TODO.md in the current directory and
+need no workspace.</p>
+<h1 id="configuration">CONFIGURATION</h1>
+<p>project create, deps, release and codemeta read wk.json at the
+workspace root:</p>
+<pre><code>{ &quot;modulePrefix&quot;: &quot;github.com/NAME/&quot; }</code></pre>
+<p>project create also needs copyrightHolder, author (a list, copied
+into codemeta.json), license (its URL), licenseFile (a file in the
+workspace holding its text) and section (the project list heading for
+new entries).</p>
+<p>modulePrefix begins the paths of your own Go modules. The Go commands
+work on the go.mod files at the root of each listed, cloned project and
+in the directories immediately below it.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<dl>
+<dt>0</dt>
+<dd>
+success
+</dd>
+<dt>1</dt>
+<dd>
+no project or repository of that name; a todo diff that finds sync would
+change something; no URL to clone; a repository that has diverged or
+whose local changes are in the way; a directory that is not ignored, a
+stale requirement, or a codemeta.json out of step, without –write; a
+failed release check; a directory project create cannot adopt
+</dd>
+<dt>2</dt>
+<dd>
+bad command line, or unknown help topic
+</dd>
+<dt>65</dt>
+<dd>
+a codemeta.json, go.mod or repository could not be read, a URL is
+unsupported, modules require each other in a cycle, or a hand-off has no
+State Recap
+</dd>
+<dt>66</dt>
+<dd>
+no workspace, a named input is missing, or repo ignore found no Git
+repository at the workspace root
+</dd>
+<dt>69</dt>
+<dd>
+a program wk needs is not available or fails, a remote could not be
+reached, go reports no release version, or there is no knowledge base
+</dd>
+<dt>70</dt>
+<dd>
+an unclassified error
+</dd>
+<dt>73</dt>
+<dd>
+a directory or repository could not be created, or STATE.md is not a
+link
+</dd>
+<dt>74</dt>
+<dd>
+a write failed
+</dd>
+<dt>77</dt>
+<dd>
+the system refused access
+</dd>
+<dt>78</dt>
+<dd>
+wk.json is missing or incomplete
+</dd>
+</dl>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="wk.1.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

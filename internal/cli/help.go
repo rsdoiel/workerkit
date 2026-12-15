@@ -37,7 +37,7 @@ var topics = func() map[string]string {
 		if err != nil {
 			panic(err)
 		}
-		pages[topic] = fmt.Sprintf("%%%s(1) user manual | version %s %s\n%% R. S. Doiel\n%% %s\n\n%s",
+		pages[topic] = fmt.Sprintf("---\ntitle: %s\nsection: 1\nheader: user manual\nfooter: version %s %s\ndate: %s\nauthor: R. S. Doiel\n---\n\n%s",
 			f[1], workerkit.Version, workerkit.ReleaseHash, workerkit.ReleaseDate, body)
 	}
 	return pages

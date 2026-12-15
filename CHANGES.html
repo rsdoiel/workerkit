@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="CHANGES.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="release-notes">Release Notes</h1>
+<h2 id="unreleased">Unreleased</h2>
+<ul>
+<li>New: the documentation site, <code>make website</code> and
+<code>make publish</code>, built like the other tools’ sites. The help
+pages start with YAML front matter, not a pandoc title block, so the
+site and a Markdown reader show them.</li>
+</ul>
+<h2 id="v0.0.1-2026-12-15">v0.0.1 (2026-12-15)</h2>
+<p>First Go release. <code>wk</code> was a Deno and TypeScript
+prototype; it is now a Go program with the same output on the author’s
+workspace, built with <code>CGO_ENABLED=0</code> for Linux, macOS and
+Windows.</p>
+<ul>
+<li>New: <code>wk todo sync</code>, <code>wk todo diff</code> and
+<code>wk todo check</code>, merged from the separate <code>todo</code>
+program, which is superseded and archived. They work on the
+<code>TODO.md</code> in the current directory and need no workspace.
+Help topics <code>todo</code> and <code>todofile</code>;
+<code>TODO_SPEC.md</code> came with them.</li>
+<li>Changed: <code>help</code>, <code>version</code> and
+<code>license</code> are verbs. Help topic names are letters only.</li>
+<li>Changed: <code>--version</code> shows the release hash; JSON parse
+errors use Go’s wording; <code>wk todo</code> usage errors read
+<code>too many arguments for todo sync</code>.</li>
+<li>Tested on Linux only. The macOS and Windows binaries build but have
+not been run. <code>go test -race</code> has not been run (not possible
+on a Raspberry Pi kernel).</li>
+</ul>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="CHANGES.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

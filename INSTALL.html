@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="INSTALL.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="installing-workerkit">Installing workerkit</h1>
+<p>The program is <code>wk</code>. It is a prototype, <strong>tried on
+Linux only: the macOS and Windows releases are untested.</strong></p>
+<h2 id="what-wk-needs">What wk needs</h2>
+<p><code>wk</code> runs other programs, which must be on
+<code>PATH</code>: <code>git</code>, and for some commands
+<code>go</code>, <a
+href="https://github.com/caltechlibrary/CMTools"><code>cmt</code></a>
+and <a href="https://github.com/rsdoiel/knowledge"><code>kb</code></a>.
+See the table in <a href="index.html#requirements">README.md</a>.</p>
+<h2 id="quick-install">Quick install</h2>
+<p>Linux and macOS:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/rsdoiel/workerkit/main/installer.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div>
+<p>This puts <code>wk</code> in <code>$HOME/bin</code> and its manual
+pages in <code>$HOME/man</code>. If <code>$HOME/bin</code> is not on
+your <code>PATH</code>, it adds a line to <code>.bashrc</code> and
+<code>.zshrc</code>.</p>
+<p>Windows, in PowerShell:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">irm</span> https<span class="op">://</span>raw<span class="op">.</span><span class="fu">githubusercontent</span><span class="op">.</span><span class="fu">com</span><span class="op">/</span>rsdoiel<span class="op">/</span>workerkit<span class="op">/</span>main<span class="op">/</span>installer<span class="op">.</span><span class="fu">ps1</span> <span class="op">|</span> <span class="fu">iex</span></span></code></pre></div>
+<p>To install another release, set <code>PKG_VERSION</code> to its
+version number first.</p>
+<h2 id="by-hand">By hand</h2>
+<p>Download the archive for your system from the <a
+href="https://github.com/rsdoiel/workerkit/releases">releases page</a>,
+check it against the checksums file there, and copy <code>bin/wk</code>
+(<code>bin\wk.exe</code> on Windows) to a directory on your
+<code>PATH</code>. The manual pages are in <code>man/man1/</code>.</p>
+<p>On macOS or Windows the system may refuse to run an unsigned program;
+see <a href="INSTALL_NOTES_macOS.html">INSTALL_NOTES_macOS.md</a> and <a
+href="INSTALL_NOTES_Windows.html">INSTALL_NOTES_Windows.md</a>.</p>
+<h2 id="from-source">From source</h2>
+<p>You need <a href="https://go.dev/">Go</a> 1.27.4 or later, Make and
+<a href="https://pandoc.org/">Pandoc</a>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/rsdoiel/workerkit</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> workerkit</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> install</span></code></pre></div>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="INSTALL.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>workerkit</title>
+    <link rel="alternate" type="text/markdown" href="TODO_SPEC.md">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="wk.1.html">Manual</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/workerkit">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="todo.md-specification">TODO.md specification</h1>
+<p>This describes how the <code>wk todo</code> verbs read, change and
+synchronize a <code>TODO.md</code> file. The README gives the quick
+overview; this file is the detail. Items marked <strong>Open</strong>
+are not decided yet.</p>
+<h2 id="overview">Overview</h2>
+<p>A <code>TODO.md</code> file is CommonMark. <code>wk todo</code> reads
+it as a list of items grouped under headings. Items under a
+<code>GitHub</code> or <code>Project</code> heading are synchronized
+with GitHub issues through the <code>gh</code> cli. Everything else is a
+local note and is never synchronized.</p>
+<h2 id="items">Items</h2>
+<p>An item is a list entry with a checkbox.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[ ]</span> Item text</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[x]</span> Checked item text</span></code></pre></div>
+<ul>
+<li><code>- [ ]</code> is unchecked and <code>- [x]</code> is
+checked.</li>
+<li>The first line is the item’s title.</li>
+<li>Indented lines that follow belong to the item. They are indented to
+line up under the title text, six columns after the <code>-</code>, and
+any indentation is accepted when reading. They hold the item’s body, and
+any child list items.</li>
+<li>An item ends at the next item at the same level, a heading, or the
+end of the file.</li>
+<li>Anything in the file that is not an item (headings, paragraphs) is
+preserved as is when <code>wk todo</code> rewrites the file.</li>
+</ul>
+<h3 id="github-items">GitHub items</h3>
+<p>An item that is synchronized with a GitHub issue starts with
+<code>issue</code> and a reference after the checkbox.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[ ]</span> issue #1 Prototype the todo cli</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      The prototype should contain both a command line DSL and a TUI when completed.</span></code></pre></div>
+<p>The reference forms are:</p>
+<dl>
+<dt><code>issue #N</code></dt>
+<dd>
+Issue N of the repository named by the enclosing
+<code>## GitHub OWNER/REPO</code> heading.
+</dd>
+<dt><code>issue OWNER/REPO#N</code></dt>
+<dd>
+Issue N of a named repository. This is the form used under a
+<code>## Project</code> heading, which spans repositories.
+</dd>
+<dt><code>issue #?</code></dt>
+<dd>
+A new issue that does not exist on GitHub yet (see Creating issues).
+</dd>
+</dl>
+<p>For a GitHub item, the title is the issue title and the indented
+lines are the issue body.</p>
+<h2 id="headings">Headings</h2>
+<p>A second level heading may name a GitHub source. Items belong to the
+nearest preceding second level heading.</p>
+<dl>
+<dt><code>## GitHub OWNER/REPO</code></dt>
+<dd>
+The repository <code>https://github.com/OWNER/REPO</code>. Under this
+heading a bare <code>issue #N</code> means issue N of that repository.
+Each repository heading determines what an issue number means beneath
+it, so one file can hold several repositories.
+</dd>
+<dt><code>## GitHub</code></dt>
+<dd>
+With no repository, the repository is taken from the <code>origin</code>
+remote of the git repository in the current directory.
+</dd>
+<dt><code>## Project OWNER/N</code></dt>
+<dd>
+Project number N of OWNER, a user or an organization. For example
+<code>## Project caltechlibrary/6</code> is
+<code>https://github.com/orgs/caltechlibrary/projects/6</code>. Items
+under it use the <code>issue OWNER/REPO#N</code> form.
+</dd>
+<dt><code>## Project OWNER/N @ASSIGNEE</code></dt>
+<dd>
+The same project, limited to issues assigned to ASSIGNEE, a GitHub login
+written with a leading <code>@</code>, or <code>@me</code> for whoever
+is logged in to <code>gh</code>. For example
+<code>## Project caltechlibrary/6 @rsdoiel</code>. The limit decides
+which issues are added (see Project headings); it does not stop an item
+already in the file from being synchronized.
+</dd>
+</dl>
+<p>The older spelling <code>## Project OWNER #N</code> is not accepted.
+A heading that begins with the word <code>Project</code> and is not one
+of the two forms above is malformed (exit 65), as is a
+<code>## GitHub</code> heading that is not one of the two forms in its
+section.</p>
+<p>Items under any other heading, or before the first heading, are
+local. Local items are never sent to or changed from GitHub.</p>
+<h2 id="what-is-synchronized">What is synchronized</h2>
+<ul>
+<li>Only open issues are added to the TODO list.</li>
+<li>Closed issues, pull requests and GitHub Project draft items are
+never added.</li>
+<li>Labels and issue types are not synchronized.</li>
+<li>Comments are not synchronized.</li>
+</ul>
+<h2 id="synchronization-wk-wk-todo-sync">Synchronization
+(<code>wk wk todo sync</code>)</h2>
+<p><code>wk wk todo sync</code> runs in the directory that holds
+<code>TODO.md</code>. If <code>TODO.md</code> does not exist and the
+repository has open issues, <code>wk wk todo sync</code> creates it, as
+a <code># TODO</code> title and a plain <code>## GitHub</code> heading
+with the issues under it. If it does not exist and there are no open
+issues, nothing is created and the exit status is 66.</p>
+<p>If <code>TODO.md</code> exists but has no <code>## GitHub</code>
+heading, and the directory is in a git repository whose
+<code>origin</code> remote is on github.com, and that repository has
+open issues, <code>wk wk todo sync</code> adds a plain
+<code>## GitHub</code> heading at the end of the file, set off by a
+blank line, and the open issues under it. Anywhere else (not a git
+repository, no <code>origin</code>, an <code>origin</code> on another
+host, no open issues) it does nothing and says nothing: the file is a
+plain list. A file that has a <code>## GitHub</code> heading, whatever
+repository it names, never gets a second one.</p>
+<p>For each <code>GitHub</code> and <code>Project</code> heading, in
+file order:</p>
+<ol type="1">
+<li><strong>Fetch.</strong> Retrieve the open issues for the heading
+with <code>gh</code>.</li>
+<li><strong>Add.</strong> An open issue with no item under the heading
+is added as an unchecked item, with the issue title and body.</li>
+<li><strong>Update.</strong> An unchecked item whose issue is open on
+GitHub has its title and indented body replaced with the issue’s, when
+they differ. A checked item is about to close its issue (step 5) and is
+not updated. GitHub is the source of truth for synchronized items, so a
+local edit to the title or body of a synchronized item is
+overwritten.</li>
+<li><strong>Check.</strong> An unchecked item whose issue is closed on
+GitHub is marked checked (<code>- [x]</code>) and kept in the list. Its
+title and body are left as they are. Because closed issues are not in
+the list of open issues, <code>wk wk todo sync</code> looks each
+unchecked numbered item that is not in the open list up by its number
+(one <code>gh issue view</code> each) to find this out. Checked items
+are never looked up. An item that names another repository
+(<code>issue OWNER/REPO#N</code>) is looked up by number on every sync,
+checked or not, since the heading’s list does not hold it.</li>
+<li><strong>Close.</strong> A checked (<code>- [x]</code>) item whose
+issue is still open closes that issue with <code>gh</code>, after the
+closing prompt (see Closing an issue).</li>
+<li><strong>Create.</strong> An item written <code>issue #?</code>
+creates a new issue with <code>gh issue create</code>, using the title
+and the indented body, then the <code>?</code> is replaced with the new
+issue number.</li>
+</ol>
+<p>After a sync, the file is rewritten with the changes. Text that
+<code>wk todo</code> did not change is kept as it was, byte for byte,
+including line endings; a second sync with nothing new changes nothing.
+The file is written through a temporary file and a rename. A created
+issue’s number is written to the file as soon as the issue exists, so a
+later failure cannot lose it. One line of counts (added, updated,
+checked, closed, created, failed) is written to standard output.</p>
+<h3 id="project-headings">Project headings</h3>
+<p>A <code>## Project OWNER/N</code> heading is synchronized by the same
+six steps, with these differences.</p>
+<ul>
+<li><strong>Items name their repository.</strong> A project spans
+repositories, so every item under the heading uses
+<code>issue OWNER/REPO#N</code>, or <code>issue OWNER/REPO#?</code> to
+create one. A bare <code>issue #N</code> or <code>issue #?</code> under
+a Project heading names no repository and is malformed (exit 65, with
+the line number); nothing is sent to GitHub.</li>
+<li><strong>Fetch.</strong> The issues of the project are listed with
+<code>gh project item-list N --owner OWNER --format json --limit 1000 --query "is:issue is:open"</code>,
+with <code>assignee:LOGIN</code> added to the query when the heading
+names an assignee (<code>@me</code> is passed as
+<code>assignee:@me</code>). The query does the work of choosing open
+issues, because a project item carries no open or closed state. Each
+item gives the issue’s repository (<code>content.repository</code>,
+<code>OWNER/REPO</code>), number, title and body, which are the same as
+<code>gh issue view</code> gives, so no further call is needed for an
+open issue. An item whose <code>content.type</code> is not
+<code>Issue</code> (a pull request, a draft item) is dropped, whatever
+the query returned. Issues are matched by repository and number
+together, since two repositories in one project can both have an issue
+36. If the count the project reports (<code>totalCount</code>) is larger
+than the items returned, the list was cut short and the heading fails
+with a message, never a partial sync. A heading with an assignee makes
+the call twice, once as above for every open issue of the project and
+once with <code>assignee:LOGIN</code> added; the first list is what
+items are synchronized against, the second decides what is added. A
+failed list skips that heading, counts a failure, and the other headings
+go on.</li>
+<li><strong>Add.</strong> An open issue in the list (the assignee’s, for
+an assignee heading) with no item under the heading, matched by
+<code>OWNER/REPO#N</code>, is added as
+<code>- [ ] issue OWNER/REPO#N Title</code> with its body, ordered by
+repository and then number.</li>
+<li><strong>Update, Check, Close.</strong> As for a <code>GitHub</code>
+heading, against the project’s list of every open issue (so an assignee
+never freezes an item that is already in the file: an open issue
+assigned to someone else is still updated, and closed when its item is
+checked). An unchecked item whose issue is not in that list is looked up
+by number with <code>gh issue view -R OWNER/REPO</code> to find out
+whether it was closed. A checked item whose issue is not in the list is
+left alone and not looked up: the issue is closed, or has left the
+project.</li>
+<li><strong>Create.</strong> An item written
+<code>issue OWNER/REPO#?</code> creates the issue in OWNER/REPO with
+<code>gh issue create</code>, adds it to the project with
+<code>gh project item-add N --owner OWNER --url URL</code>, and the
+<code>?</code> is replaced with the number. The number is written to the
+file as soon as the issue exists. If adding to the project fails, the
+issue exists and the number is kept; the failure is counted, and the
+next sync treats the item as any other synchronized item (it is looked
+up by number) and does not add the issue to the project again.</li>
+<li><strong>Token scope.</strong> Listing a project needs the
+<code>read:project</code> scope (or <code>project</code>) on the
+<code>gh</code> token, and adding an item needs <code>project</code>.
+<code>gh</code> reports the scopes of the token in the
+<code>X-OAuth-Scopes</code> header of an API response, so
+<code>wk wk todo sync</code> checks the scope before it reads or changes
+anything, and only when the file has a <code>## Project</code> heading
+(the write scope only when an item under one is written
+<code>issue OWNER/REPO#?</code>). A missing scope is exit 69 and the
+message says to run <code>gh auth refresh -s project</code>;
+<code>TODO.md</code> is not touched.</li>
+<li><strong>Several headings.</strong> The same issue may appear under
+more than one heading. Each heading is synchronized on its own.</li>
+</ul>
+<h3 id="closing-an-issue">Closing an issue</h3>
+<p>Before closing an issue, <code>wk wk todo sync</code> writes the
+issue’s number, title and body to standard output, then the prompt
+<code>add a comment? y/n</code>, and waits for a reply on standard
+input.</p>
+<ul>
+<li><code>y</code> or <code>yes</code> opens the editor on a temporary
+file whose first line is <code>closing comment</code>. The editor is
+<code>VISUAL</code>, else <code>EDITOR</code>, split into words so a
+value such as <code>code -w</code> works (the same rule <code>kb</code>
+uses). What is saved, less that first line if it is still there, is the
+closing comment sent with <code>gh issue close --comment</code>. If the
+saved comment is empty, the issue is closed with no comment.</li>
+<li><code>n</code>, <code>no</code>, an empty reply, or end of input
+closes the issue with no comment. Any other reply asks again.</li>
+<li>The comment is never written to <code>TODO.md</code>.</li>
+</ul>
+<p>With neither <code>VISUAL</code> nor <code>EDITOR</code> set,
+<code>wk todo</code> says so on standard error
+(<code>wk: no editor: set VISUAL or EDITOR</code>), does not open
+anything, and asks <code>add a comment? y/n</code> again, so
+<code>n</code> closes the issue with no comment. If the editor cannot be
+started or exits with an error, <code>wk todo</code> says so on standard
+error and asks again; what the editor left in the file is not used. An
+issue is never closed silently without a comment the author asked for.
+There is no fallback editor. The configuration file that can also name
+an editor is not part of v0.0.1.</p>
+<h3 id="creating-issues">Creating issues</h3>
+<p>A new issue is made by writing the item with <code>#?</code> in place
+of the number.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[ ]</span> issue #? Describe the problem</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>      Details of the problem.</span></code></pre></div>
+<p>The first line after the <code>issue #?</code> is the title and the
+indented lines are the body. The reference is rewritten with the issue
+number that GitHub assigns, so the item is then an ordinary synchronized
+item.</p>
+<h3 id="local-items">Local items</h3>
+<p>Local items, such as <code>- [ ] Revise the draft README.md</code>,
+are notes. They are never synchronized, never create issues, and are
+never changed by <code>wk wk todo sync</code>.</p>
+<h3 id="titles-and-bodies-that-look-like-markup">Titles and bodies that
+look like markup</h3>
+<p>A GitHub title or body can contain text that CommonMark would read as
+block markup inside <code>TODO.md</code>. <code>wk todo</code> handles
+it when it writes an item.</p>
+<ul>
+<li><strong>Title.</strong> Leading characters that CommonMark reads as
+block markup are stripped, repeatedly: one to six <code>#</code>,
+<code>&gt;</code>, <code>-</code>, <code>+</code>, <code>*</code>, a
+number followed by <code>.</code>, and a leading <code>[ ]</code> or
+<code>[x]</code>, along with the spaces after them. A marker that is not
+followed by a space (<code>-foo</code>, <code>#42 fix</code>,
+<code>*em*</code>, <code>1.5</code>) is not markup and stays;
+<code>&gt;</code> is markup with or without a space. The title is always
+one line: line breaks become single spaces. Sync compares titles after
+stripping, so an item is not reported as changed on every run.</li>
+<li><strong>Body.</strong> Body lines are written at the normal
+continuation indent (six columns), with blank lines at the start and end
+of the body dropped. A body line whose first character after any
+indentation is <code>#</code>, <code>&gt;</code>, <code>-</code>,
+<code>+</code>, <code>*</code> or a number followed by <code>.</code> is
+indented four more columns (ten in all), so it stays a plain
+continuation of the item and does not become a heading or a child item.
+Lines inside a fenced code block are not changed.</li>
+<li>When reading a synchronized item, the four extra columns are taken
+off again, so the body compares equal to GitHub’s and the indent never
+accumulates. A checkbox line indented ten columns or more, or inside a
+fenced block, is part of the body and not a child item; a child item at
+the normal six columns is kept through a sync. Long lines are not
+wrapped.</li>
+</ul>
+<h3 id="open">Open</h3>
+<p>None.</p>
+<h2
+id="checking-and-comparing-wk-wk-todo-check-wk-wk-todo-diff">Checking
+and comparing (<code>wk wk todo check</code>,
+<code>wk wk todo diff</code>)</h2>
+<p>Two verbs that change nothing. Neither writes <code>TODO.md</code>,
+creates or closes an issue, or asks the closing question. No
+options.</p>
+<h3 id="wk-wk-todo-check"><code>wk wk todo check</code></h3>
+<p>Answers: can <code>wk todo</code> read this file, and what in it is
+tied to GitHub?</p>
+<p>It reads <code>TODO.md</code> in the current directory and does what
+<code>wk wk todo sync</code> does before it sends anything (the same
+reading of headings and items, the same rules for a plain
+<code>## GitHub</code> and for <code>issue #?</code> with no title). It
+does not call <code>gh</code>, so it works offline and without a login.
+A plain <code>## GitHub</code> still needs the <code>origin</code>
+remote of the git repository here, which is read locally.</p>
+<p>On success it writes one line per <code>## GitHub</code> and
+<code>## Project</code> heading, then a total, to standard output:</p>
+<pre><code>line 12  ## GitHub rsdoiel/todo      4 linked, 1 new, 2 local
+line 31  ## Project caltechlibrary/6 @me   3 linked, 0 new, 0 local
+linkage: 7 linked, 1 new; 2 local items under those headings</code></pre>
+<ul>
+<li><em>linked</em> is an <code>issue #N</code> or
+<code>issue OWNER/REPO#N</code> item, <em>new</em> is
+<code>issue #?</code>, and <em>local</em> is a checkbox item under the
+heading with no <code>issue</code> reference (a note that sync never
+sends).</li>
+<li>A plain <code>## GitHub</code> shows the repository it resolved
+to.</li>
+<li>With no <code>GitHub</code> or <code>Project</code> heading, or none
+with a linked or new item, the last line is
+<code>linkage: none, sync would send nothing</code>.</li>
+</ul>
+<p>Notes, one line each, for things that are valid but probably not
+meant: a heading such as <code>## github</code> or
+<code>## Github</code> that is not read as a GitHub heading, and a
+<code>## GitHub</code> or <code>## Project</code> heading with no
+items.</p>
+<p>A problem is the same error <code>wk wk todo sync</code> gives, with
+the line number, and the verb stops at the first one.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Exit</th>
+<th scope="col">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>the file parses and resolves. A TODO list does not have to link to
+GitHub, so a file with no linkage is 0 and the output says so</td>
+</tr>
+<tr>
+<td>2</td>
+<td>an argument was given</td>
+</tr>
+<tr>
+<td>65</td>
+<td>the file is malformed (a heading that does not parse, a bare
+<code>issue #N</code> under a Project heading, <code>issue #?</code>
+with no title)</td>
+</tr>
+<tr>
+<td>66</td>
+<td><code>TODO.md</code> is missing, or a plain <code>## GitHub</code>
+has no <code>origin</code> remote</td>
+</tr>
+</tbody>
+</table>
+<h3 id="wk-wk-todo-diff"><code>wk wk todo diff</code></h3>
+<p>Answers: what would <code>wk wk todo sync</code> change?</p>
+<p>It runs the sync’s reading and decisions against GitHub, using only
+calls that read (<code>gh issue list</code>, <code>gh issue view</code>,
+<code>gh project item-list</code>), and then stops before anything is
+written or sent. It needs <code>gh</code> logged in, as sync does, and
+fails the same way (69) when it is not.</p>
+<p>Standard output has two parts, and nothing at all when nothing would
+change.</p>
+<ol type="1">
+<li>The change to <code>TODO.md</code>, as a unified diff of the file as
+it is against the file as sync would write it (added issues, replaced
+titles and bodies, newly checked items).</li>
+<li>The changes on GitHub, which are not in the file, one line each:
+<code>close o/r#4 Title</code> for a checked item whose issue is open,
+and <code>create o/r Title</code> for an <code>issue #?</code> item. A
+new issue has no number yet, so the diff shows its item unchanged.</li>
+</ol>
+<p>When anything would change, a last line gives the same counts
+<code>wk wk todo sync</code> prints, as <code>diff:</code> in place of
+<code>sync:</code>.</p>
+<p>A failed <code>gh</code> call is reported as in sync, and the diff
+covers what could be read.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Exit</th>
+<th scope="col">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>TODO.md</code> is in step with GitHub: sync would change
+nothing</td>
+</tr>
+<tr>
+<td>1</td>
+<td>the answer is no: sync would change something</td>
+</tr>
+<tr>
+<td>2</td>
+<td>an argument was given</td>
+</tr>
+<tr>
+<td>65, 66, 69, 70, 74</td>
+<td>as for <code>wk wk todo sync</code>; every other error follows the
+exit status table below</td>
+</tr>
+</tbody>
+</table>
+<p>Exit 1 is the “ran correctly, answer is no” status the exit-status
+page already reserves, and matches <code>diff(1)</code>, so a script can
+ask <code>wk wk todo diff</code> whether a sync is needed.</p>
+<h3 id="building-it">Building it</h3>
+<ul>
+<li><code>check</code> is <code>resolve</code> (already a step of
+<code>wk wk todo sync</code>) plus a count over the sections; no change
+to sync.</li>
+<li><code>diff</code> runs <code>Syncer.Run</code> with a client that
+forwards the read calls and records, but does not make, the write calls
+(<code>Close</code>, <code>Create</code>,
+<code>project item-add</code>). The closing prompt and the file save are
+skipped, and the result is compared with the original bytes.</li>
+</ul>
+<h2 id="exit-status">Exit status</h2>
+<p><code>wk todo</code> follows the workspace exit-code convention in
+<code>~/Laboratory/CODING.md</code>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 36%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Code</th>
+<th scope="col">Class</th>
+<th scope="col">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>ok</code></td>
+<td>The command succeeded. A sync that changes nothing is 0.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>negative</code></td>
+<td>The command ran correctly and the answer is no:
+<code>wk wk todo diff</code> finds that a sync would change something
+(and, for a future <code>search</code>, no matches).</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>usage</code></td>
+<td>Bad command line, nothing attempted: unknown verb or option, wrong
+argument count.</td>
+</tr>
+<tr>
+<td>65</td>
+<td><code>data</code></td>
+<td><code>TODO.md</code> is malformed, for example a
+<code>## GitHub</code> or <code>## Project</code> heading that does not
+parse, an item under a <code>## Project</code> heading that names no
+repository, or an <code>issue #?</code> item with no title.</td>
+</tr>
+<tr>
+<td>66</td>
+<td><code>no_input</code></td>
+<td><code>TODO.md</code> is missing and sync cannot create it (or has no
+open issues to create it from), or a plain <code>## GitHub</code>
+heading has no <code>origin</code> remote to name the repository.</td>
+</tr>
+<tr>
+<td>69</td>
+<td><code>unavailable</code></td>
+<td><code>gh</code> is not installed, <code>gh</code> is not
+authenticated, GitHub cannot be reached, or the <code>gh</code> token
+lacks the <code>project</code> scope that a <code>## Project</code>
+heading needs.</td>
+</tr>
+<tr>
+<td>70</td>
+<td><code>internal</code></td>
+<td>A bug, or an error nothing classified.</td>
+</tr>
+<tr>
+<td>74</td>
+<td><code>io</code></td>
+<td>A read or write failed part way, including a <code>gh</code> call
+that fails during a sync, and an issue created under a
+<code>## Project</code> heading that could not be added to its project
+(the issue and its number are kept).</td>
+</tr>
+<tr>
+<td>78</td>
+<td><code>config</code></td>
+<td>The configuration file is present but wrong.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="errors">Errors</h3>
+<ul>
+<li>An error is one plain line on standard error, prefixed with the tool
+name, for example <code>wk: gh is not installed</code>.</li>
+<li>The message says which case it is: <code>gh</code> not installed,
+<code>gh</code> not authenticated (with a hint to run
+<code>gh auth login</code>), GitHub unreachable or the login no longer
+valid, or the token missing a project scope (with a hint to run
+<code>gh auth refresh -s project</code>). All four exit 69. A
+<code>gh</code> call that does not finish in 60 seconds counts as
+unreachable.</li>
+<li>Errors are classified where they happen, with wrapped sentinel
+errors. <code>gh</code> not installed is found with
+<code>exec.LookPath</code>, and not authenticated with
+<code>gh auth token</code>, which reads only local state.
+<code>gh</code> has no exit code that tells an unreachable GitHub from a
+login that no longer works, so a login that <code>gh auth status</code>
+cannot verify is one case, reported as unreachable or no longer valid.
+The code never matches the text of <code>gh</code>’s messages.</li>
+<li><code>wk wk todo sync</code> checks for <code>gh</code> and for
+authentication before it reads or changes anything. If either check
+fails, <code>TODO.md</code> is not touched.</li>
+<li>If a <code>gh</code> call fails part way through a sync, the sync
+finishes the work it can, writes the file, prints the counts of what was
+and was not done, and exits with the class of the first failure (74 for
+a failed call). The first failure is the error line; later ones are one
+line each on standard error. It never exits 0 with failures. An
+open-issue list of 1000 or more is a failure, not a quiet cut-off.</li>
+</ul>
+<h2 id="editing-rules">Editing rules</h2>
+<p>The same rules apply whether an item is changed by one verb or
+another.</p>
+<ul>
+<li>Editing a GitHub item changes the local text only. The change
+reaches GitHub only through checking the item (which closes the issue).
+A later <code>wk wk todo sync</code> replaces the title and body with
+GitHub’s.</li>
+<li>Deleting a GitHub item removes it from <code>TODO.md</code> only.
+The issue stays open on GitHub, so the next <code>wk wk todo sync</code>
+adds it again.</li>
+<li>Checking or unchecking an item changes <code>[ ]</code> and
+<code>[x]</code> only.</li>
+<li>An item and its child items move and delete together.</li>
+</ul>
+<h2 id="not-covered-here">Not covered here</h2>
+<p>The command line verbs and their arguments, and the configuration
+file are described in the README. This file covers only how
+<code>TODO.md</code> is read and written.</p>
+</section>
+<footer>
+<p>workerkit. This page is also published as <a href="TODO_SPEC.md">Markdown</a>.</p>
+</footer>
+</body>
+</html>

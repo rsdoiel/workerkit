@@ -102,6 +102,20 @@ make release      # release check, tests, and the archives in dist/
 ./release.bash    # asks, then drafts the release on GitHub
 ```
 
+## Website
+
+The documentation is a Markdown site, also built as HTML, for GitHub Pages at
+<https://rsdoiel.github.io/workerkit/>.
+
+```
+make website      # HTML pages, index.md, .nojekyll and .well-known/toc.opml
+make publish      # runs publish.bash, which commits, pushes and merges into gh-pages
+```
+
+`website.mak` lists the pages by name; `site_test.go` fails when a page is
+missing from the list or a built file is out of date. `website.ps1` and
+`publish.ps1` are the PowerShell versions and have not been run.
+
 ## Tests
 
 ```

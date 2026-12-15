@@ -1,5 +1,5 @@
 # Makefile for workerkit. Written for this project and kept by hand. No target
-# commits, tags or pushes.
+# commits, tags or pushes, except publish, which runs publish.bash.
 
 PACKAGE = workerkit
 PROGRAM = wk
@@ -95,8 +95,22 @@ uninstall:
 	rm -f $(PREFIX)/bin/$(PROGRAM)
 	rm -f $(PREFIX)/man/man1/$(PROGRAM).1 $(PREFIX)/man/man1/$(PROGRAM)-*.1
 
+# The documentation site; see website.mak. website.mak builds an HTML page for
+# each Markdown page, index.md, .nojekyll and .well-known/toc.opml.
+HTML_PAGES = $(shell find . -maxdepth 1 -type f -name '*.html')
+
+website: clean-website
+	$(MAKE) -f website.mak
+
+clean-website:
+	@for FNAME in $(HTML_PAGES); do rm -f "$${FNAME}"; done
+
+# publish.bash commits and pushes, and merges into gh-pages. The author runs it.
+publish: build help-pages website
+	./publish.bash
+
 clean:
 	rm -rf bin dist man
 
 .PHONY: build test generate installers help-pages man check-release dist \
-	clean-dist $(ARCHIVES) release install uninstall clean
+	website clean-website publish clean-dist $(ARCHIVES) release install uninstall clean

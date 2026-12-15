@@ -31,7 +31,7 @@ func TestVersionAndLicenseVerbs(t *testing.T) {
 
 func TestHelpVerb(t *testing.T) {
 	code, out, _ := run("help")
-	header := "%wk(1) user manual | version " + workerkit.Version + " " + workerkit.ReleaseHash + "\n"
+	header := "---\ntitle: wk\nsection: 1\nheader: user manual\nfooter: version " + workerkit.Version + " " + workerkit.ReleaseHash + "\n"
 	if code != 0 || !strings.HasPrefix(out, header) || !strings.Contains(out, "project list") {
 		t.Errorf("wk help: %d %q", code, out)
 	}
@@ -40,7 +40,7 @@ func TestHelpVerb(t *testing.T) {
 		t.Errorf("wk help index: %d %q", code, out)
 	}
 	code, out, _ = run("help", "repo")
-	if code != 0 || !strings.HasPrefix(out, "%wk-repo(1)") || !strings.Contains(out, "repo status") {
+	if code != 0 || !strings.HasPrefix(out, "---\ntitle: wk-repo\nsection: 1\n") || !strings.Contains(out, "repo status") {
 		t.Errorf("wk help repo: %d %q", code, out)
 	}
 	code, out, errs := run("help", "nosuch")

@@ -1,6 +1,12 @@
 
 # Release Notes
 
+## Unreleased
+
+- New: the documentation site, `make website` and `make publish`, built like the
+  other tools' sites. The help pages start with YAML front matter, not a pandoc
+  title block, so the site and a Markdown reader show them.
+
 ## v0.0.1 (2026-12-15)
 
 First Go release. `wk` was a Deno and TypeScript prototype; it is now a Go

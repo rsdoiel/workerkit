@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+	<head>
+		<title>workerkit</title>
+		<dateModified>Tue, 15 Dec 2026 11:52:20 -0800</dateModified>
+	</head>
+	<body>
+		<outline text="Pages">
+			<outline text="workerkit" url="https://rsdoiel.github.io/workerkit/index.md"></outline>
+			<outline text="wk" url="https://rsdoiel.github.io/workerkit/wk.1.md"></outline>
+			<outline text="wk-index" url="https://rsdoiel.github.io/workerkit/wk-index.1.md"></outline>
+			<outline text="wk-project" url="https://rsdoiel.github.io/workerkit/wk-project.1.md"></outline>
+			<outline text="wk-repo" url="https://rsdoiel.github.io/workerkit/wk-repo.1.md"></outline>
+			<outline text="wk-deps" url="https://rsdoiel.github.io/workerkit/wk-deps.1.md"></outline>
+			<outline text="wk-release" url="https://rsdoiel.github.io/workerkit/wk-release.1.md"></outline>
+			<outline text="wk-codemeta" url="https://rsdoiel.github.io/workerkit/wk-codemeta.1.md"></outline>
+			<outline text="wk-handoff" url="https://rsdoiel.github.io/workerkit/wk-handoff.1.md"></outline>
+			<outline text="wk-todo" url="https://rsdoiel.github.io/workerkit/wk-todo.1.md"></outline>
+			<outline text="wk-todofile" url="https://rsdoiel.github.io/workerkit/wk-todofile.1.md"></outline>
+			<outline text="TODO.md specification" url="https://rsdoiel.github.io/workerkit/TODO_SPEC.md"></outline>
+			<outline text="Installing workerkit" url="https://rsdoiel.github.io/workerkit/INSTALL.md"></outline>
+			<outline text="Installation notes for macOS" url="https://rsdoiel.github.io/workerkit/INSTALL_NOTES_macOS.md"></outline>
+			<outline text="Installation notes for Windows" url="https://rsdoiel.github.io/workerkit/INSTALL_NOTES_Windows.md"></outline>
+			<outline text="Release Notes" url="https://rsdoiel.github.io/workerkit/CHANGES.md"></outline>
+			<outline text="workerkit" url="https://rsdoiel.github.io/workerkit/about.md"></outline>
+		</outline>
+	</body>
+</opml>
