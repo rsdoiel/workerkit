@@ -18,7 +18,9 @@ import (
  *   Args ([]string) — the words after the noun and verb
  *   Options (map[string]string) — the options given, by long name
  *   Workspace (*workerkit.Workspace) — the workspace found from the current
- *   directory
+ *   directory; nil for a command that needs none
+ *   Stdin, Stdout, Stderr — the streams, for a command that talks to the
+ *   person running it as it goes
  *
  * Example:
  *   c := &Call{Args: []string{"frob"}, Options: map[string]string{}}
@@ -27,6 +29,9 @@ type Call struct {
 	Args      []string
 	Options   map[string]string
 	Workspace *workerkit.Workspace
+	Stdin     io.Reader
+	Stdout    io.Writer
+	Stderr    io.Writer
 }
 
 /** Command is one row of the command table.
@@ -36,6 +41,8 @@ type Call struct {
  *   MaxArgs (int) — the most words it takes after them; -1 for any number
  *   Takes ([]string) — the options it accepts besides --help, --version,
  *   --license and --json
+ *   NoWorkspace (bool) — it runs in a directory that is no workspace
+ *   NoJSON (bool) — it refuses --json
  *   Run (func(*Call) (workerkit.Result, error)) — carries it out
  *
  * Example:
@@ -45,7 +52,10 @@ type Command struct {
 	Noun, Verb string
 	MaxArgs    int
 	Takes      []string
-	Run        func(*Call) (workerkit.Result, error)
+	// NoWorkspace is for a command that works in the current directory and needs
+	// no workspace around it; NoJSON for one that cannot give its output as JSON.
+	NoWorkspace, NoJSON bool
+	Run                 func(*Call) (workerkit.Result, error)
 }
 
 // commands is the command table: usage checks and dispatch come from it. Each
@@ -123,7 +133,7 @@ func marshal(v any) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-func dispatch(options map[string]string, words []string, stdout, stderr io.Writer) (int, error) {
+func dispatch(options map[string]string, words []string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
 	var noun, verb string
 	var args []string
 	if len(words) > 0 {
@@ -177,20 +187,25 @@ func dispatch(options map[string]string, words []string, stdout, stderr io.Write
 	if command.MaxArgs >= 0 && len(args) > command.MaxArgs {
 		return 0, workerkit.Usage(fmt.Sprintf("too many arguments for %s %s", noun, verb))
 	}
+	if has(options, "json") && command.NoJSON {
+		return 0, workerkit.Usage(fmt.Sprintf("--json does not apply to %s %s", noun, verb))
+	}
 	for name := range options {
 		if name != "json" && !contains(command.Takes, name) {
 			return 0, workerkit.Usage(fmt.Sprintf("--%s does not apply to %s %s", name, noun, verb))
 		}
 	}
-	dir, err := cwd()
-	if err != nil {
-		return 0, err
+	var w *workerkit.Workspace
+	if !command.NoWorkspace {
+		dir, err := cwd()
+		if err != nil {
+			return 0, err
+		}
+		if w, err = workerkit.FindWorkspace(dir); err != nil {
+			return 0, err
+		}
 	}
-	w, err := workerkit.FindWorkspace(dir)
-	if err != nil {
-		return 0, err
-	}
-	result, err := command.Run(&Call{Args: args, Options: options, Workspace: w})
+	result, err := command.Run(&Call{Args: args, Options: options, Workspace: w, Stdin: stdin, Stdout: stdout, Stderr: stderr})
 	if err != nil {
 		return 0, err
 	}
@@ -235,21 +250,22 @@ func trimEnd(s string) string {
  *
  * Parameters:
  *   args ([]string) — the command-line arguments, without the program name
+ *   stdin (io.Reader) — where answers to a command's questions come from
  *   stdout, stderr (io.Writer) — where output and diagnostics go
  *
  * Returns:
  *   int — the exit code; see EXIT STATUS in the help
  *
  * Example:
- *   code := cli.Run([]string{"project", "list"}, os.Stdout, os.Stderr)
+ *   code := cli.Run([]string{"project", "list"}, os.Stdin, os.Stdout, os.Stderr)
  */
-func Run(args []string, stdout, stderr io.Writer) int {
+func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	jsonMode := false
 	options, words, err := parseArgs(args)
 	if err == nil {
 		jsonMode = has(options, "json")
 		var code int
-		code, err = dispatch(options, words, stdout, stderr)
+		code, err = dispatch(options, words, stdin, stdout, stderr)
 		if err == nil {
 			return code
 		}

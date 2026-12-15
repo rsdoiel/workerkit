@@ -63,6 +63,15 @@ codemeta sync [NAME...] [--write]
 handoff new SLUG [PROJECT|workspace]
 : start a hand-off and point STATE.md at it
 
+todo sync
+: synchronize TODO.md here with GitHub issues
+
+todo diff
+: what todo sync would change; changes nothing
+
+todo check
+: whether TODO.md can be read, and what in it is tied to GitHub
+
 # OPTIONS
 
 -h, --help
@@ -90,7 +99,8 @@ handoff new SLUG [PROJECT|workspace]
 
 wk runs other programs, which must be on PATH: git for repo, deps, release and
 project create; go for release check of a Go project and for project create;
-cmt and kb for project create.
+cmt and kb for project create; gh for todo sync and todo diff. The todo verbs
+work on the TODO.md in the current directory and need no workspace.
 
 # CONFIGURATION
 
@@ -114,7 +124,7 @@ immediately below it.
 : success
 
 1
-: no project or repository of that name; no URL to clone; a repository that
+: no project or repository of that name; a todo diff that finds sync would change something; no URL to clone; a repository that
   has diverged or whose local changes are in the way; a directory that is not
   ignored, a stale requirement, or a codemeta.json out of step, without
   --write; a failed release check; a directory project create cannot adopt

@@ -25,6 +25,8 @@ var topicFiles = map[string][2]string{
 	"release":  {"release.md", "wk-release"},
 	"codemeta": {"codemeta.md", "wk-codemeta"},
 	"handoff":  {"handoff.md", "wk-handoff"},
+	"todo":     {"todo.md", "wk-todo"},
+	"todofile": {"todofile.md", "wk-todofile"},
 }
 
 // topics holds the help pages by topic, with the page header added.

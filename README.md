@@ -7,7 +7,8 @@ its `Experiments.md` or `Projects.md`.
 reports, clones and updates their repositories; keeps nested repositories out of
 the workspace repository; creates Go module and program projects; checks Go
 dependencies, release order and `codemeta.json`; checks a project before a
-release; and starts hand-offs. It has been tried on Linux only.
+release; starts hand-offs; and synchronizes a `TODO.md` with GitHub issues. It has
+been tried on Linux only.
 
 ```
 wk help [TOPIC]
@@ -23,6 +24,9 @@ wk release order
 wk release check [NAME]
 wk codemeta sync [NAME...] [--write]
 wk handoff new SLUG [PROJECT|workspace]
+wk todo sync
+wk todo diff
+wk todo check
 ```
 
 `wk help` describes the commands, and `wk help index` lists its topics. The same
@@ -38,10 +42,18 @@ See [INSTALL.md](INSTALL.md) to install it.
 |---|---|
 | `git` | `repo`, `deps check`, `release`, `project create` |
 | `go` | `release check` of a Go project, `project create` |
+| [`gh`](https://cli.github.com/) | `todo sync`, `todo diff` |
 | [`cmt`](https://github.com/caltechlibrary/CMTools) | `project create` |
 | [`kb`](https://github.com/rsdoiel/knowledge), with a knowledge base in the workspace | `project create` |
 
 Building from source needs [Go](https://go.dev/) 1.27.4 or later.
+
+## TODO.md
+
+The `todo` verbs work on the `TODO.md` in the current directory, in or out of a
+workspace. They came from the separate `todo` program, which is superseded by
+them. [TODO_SPEC.md](TODO_SPEC.md) is the specification, and `wk help todo` and
+`wk help todofile` say how to use it.
 
 ## Configuration
 

@@ -20,3 +20,9 @@ codemeta
 
 handoff
 : starting a hand-off
+
+todo
+: synchronizing TODO.md with GitHub issues, and checking it
+
+todofile
+: what an item and a heading in TODO.md look like

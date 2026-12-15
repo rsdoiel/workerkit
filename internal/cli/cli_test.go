@@ -51,7 +51,7 @@ func TestParseArgs(t *testing.T) {
 
 func run(args ...string) (int, string, string) {
 	var out, errs bytes.Buffer
-	code := Run(args, &out, &errs)
+	code := Run(args, strings.NewReader(""), &out, &errs)
 	return code, out.String(), errs.String()
 }
 
