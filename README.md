@@ -3,7 +3,7 @@
 `wk` is a command line tool for curating a workspace of projects, as listed in
 its `Experiments.md` or `Projects.md`.
 
-**Status: concept.** This is a prototype in Go, and its commands may still change. It lists projects;
+**Status: wip.** Its commands may still change. It lists projects;
 reports, clones and updates their repositories; keeps nested repositories out of
 the workspace repository; creates Go module and program projects; checks Go
 dependencies, release order and `codemeta.json`; checks a project before a

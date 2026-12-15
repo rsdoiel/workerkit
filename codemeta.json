@@ -12,8 +12,8 @@
     }
   ],
   "dateCreated": "2026-12-05",
-  "dateModified": "2026-12-05",
-  "description": "The wk command line tool for curating a workspace of projects: discovery, repositories, dependencies, releases and scaffolding.",
+  "dateModified": "2026-12-15",
+  "description": "The wk command line tool for curating a workspace of projects: discovery, repositories, dependencies, releases and scaffolding, and synchronizing a TODO.md with GitHub issues.",
   "keywords": [
     "workspace",
     "codemeta",
@@ -27,8 +27,10 @@
   "softwareRequirements": [
     "Go >= 1.27.4"
   ],
-  "version": "0.0.0",
-  "developmentStatus": "concept",
+  "version": "0.0.1",
+  "datePublished": "2026-12-15",
+  "releaseNotes": "First Go release of wk, a port of the Deno and TypeScript prototype with the same output on the real workspace. Adds `wk todo sync`, `wk todo diff` and `wk todo check`, merged from the separate todo program, which is now archived. Tested on Linux only; the macOS and Windows binaries build but have not been run.",
+  "developmentStatus": "wip",
   "issueTracker": "https://github.com/rsdoiel/workerkit/issues",
   "copyrightYear": 2026,
   "copyrightHolder": "R. S. Doiel"
