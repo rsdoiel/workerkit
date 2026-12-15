@@ -20,6 +20,10 @@ func init() {
 		Command{Noun: "deps", Verb: "check", MaxArgs: -1, Run: func(c *Call) (workerkit.Result, error) {
 			return workerkit.DepsCheck(c.Workspace, c.Args)
 		}},
+		Command{Noun: "codemeta", Verb: "sync", MaxArgs: -1, Takes: []string{"write"}, Run: func(c *Call) (workerkit.Result, error) {
+			_, write := c.Options["write"]
+			return workerkit.CodemetaSync(c.Workspace, c.Args, write)
+		}},
 		Command{Noun: "repo", Verb: "ignore", MaxArgs: 0, Takes: []string{"write"}, Run: repoIgnore},
 	)
 }
