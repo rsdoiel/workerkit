@@ -14,7 +14,7 @@ version: 0.0.0
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
-  - TypeScript >= 6
+  - Go >= 1.27
 
 keywords:
   - workspace
@@ -48,14 +48,14 @@ The wk command line tool for curating a workspace of projects: discovery, reposi
 
 ## Programming languages
 
-- TypeScript >= 6
+- Go >= 1.27
 
 
 
 
 ## Software Requirements
 
-- Deno >= 2.9
+- Go >= 1.27
 
 
 

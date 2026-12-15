@@ -1,4 +1,4 @@
-%wk-deps(1) user manual | version 0.0.0 55b2f17
+%wk-deps(1) user manual | version 0.0.0 60f58ca
 % R. S. Doiel
 % 2026-12-05
 

@@ -6,10 +6,6 @@ PROGRAM = wk
 VERSION = $(shell grep '"version":' codemeta.json | cut -d\" -f 4)
 PREFIX = $(HOME)
 
-# The flags of "deno task build". Without --include a built wk lacks its
-# templates; without --quiet it reports programs missing from PATH on each run.
-COMPILE = --quiet --allow-read --allow-write --allow-env --allow-run=git,go,cmt,kb --include templates
-
 # The manual pages are the help text of the sources.
 HELP = go run ./cmd/wk help
 
@@ -21,10 +17,12 @@ ARCHIVES = dist/Linux-x86_64 dist/Linux-aarch64 dist/macOS-x86_64 \
 	dist/macOS-arm64 dist/Windows-x86_64 dist/Windows-arm64
 
 build:
-	deno task build
+	mkdir -p bin
+	go build -o bin/$(PROGRAM) ./cmd/$(PROGRAM)
 
 test:
-	deno task test
+	go vet ./...
+	go test ./...
 
 # The files derived from codemeta.json. Commit them before "make release".
 generate:
@@ -54,7 +52,7 @@ man:
 	done
 
 check-release:
-	deno run --config deno.json --allow-read --allow-env --allow-run=git,go wk.ts release check $(PACKAGE)
+	go run ./cmd/$(PROGRAM) release check $(PACKAGE)
 
 # The archives of every platform, in dist/. Windows and macOS are untested.
 dist: clean-dist $(ARCHIVES)
@@ -62,12 +60,18 @@ dist: clean-dist $(ARCHIVES)
 clean-dist:
 	rm -rf dist
 
-dist/Linux-x86_64: TARGET = x86_64-unknown-linux-gnu
-dist/Linux-aarch64: TARGET = aarch64-unknown-linux-gnu
-dist/macOS-x86_64: TARGET = x86_64-apple-darwin
-dist/macOS-arm64: TARGET = aarch64-apple-darwin
-dist/Windows-x86_64: TARGET = x86_64-pc-windows-msvc
-dist/Windows-arm64: TARGET = aarch64-pc-windows-msvc
+dist/Linux-x86_64: GOOS = linux
+dist/Linux-x86_64: GOARCH = amd64
+dist/Linux-aarch64: GOOS = linux
+dist/Linux-aarch64: GOARCH = arm64
+dist/macOS-x86_64: GOOS = darwin
+dist/macOS-x86_64: GOARCH = amd64
+dist/macOS-arm64: GOOS = darwin
+dist/macOS-arm64: GOARCH = arm64
+dist/Windows-x86_64: GOOS = windows
+dist/Windows-x86_64: GOARCH = amd64
+dist/Windows-arm64: GOOS = windows
+dist/Windows-arm64: GOARCH = arm64
 dist/Windows-x86_64 dist/Windows-arm64: EXT = .exe
 
 $(ARCHIVES): man
@@ -75,7 +79,7 @@ $(ARCHIVES): man
 	mkdir -p dist/stage/$(@F)/bin
 	cp LICENSE codemeta.json CITATION.cff about.md README.md INSTALL*.md $(PROGRAM)*.1.md dist/stage/$(@F)/
 	cp -R man dist/stage/$(@F)/
-	deno compile $(COMPILE) --target $(TARGET) --output dist/stage/$(@F)/bin/$(PROGRAM)$(EXT) wk.ts
+	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o dist/stage/$(@F)/bin/$(PROGRAM)$(EXT) ./cmd/$(PROGRAM)
 	cd dist/stage/$(@F) && zip -qr ../../$(PACKAGE)-v$(VERSION)-$(@F).zip .
 	rm -rf dist/stage
 

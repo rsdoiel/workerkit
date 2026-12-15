@@ -3,8 +3,7 @@
 `wk` is a command line tool for curating a workspace of projects, as listed in
 its `Experiments.md` or `Projects.md`.
 
-**Status: concept.** This is a prototype in Deno and TypeScript, to be ported to
-Go once its commands have settled, and they may still change. It lists projects;
+**Status: concept.** This is a prototype in Go, and its commands may still change. It lists projects;
 reports, clones and updates their repositories; keeps nested repositories out of
 the workspace repository; creates Go module and program projects; checks Go
 dependencies, release order and `codemeta.json`; checks a project before a
@@ -42,7 +41,7 @@ See [INSTALL.md](INSTALL.md) to install it.
 | [`cmt`](https://github.com/caltechlibrary/CMTools) | `project create` |
 | [`kb`](https://github.com/rsdoiel/knowledge), with a knowledge base in the workspace | `project create` |
 
-Building from source needs [Deno](https://deno.com/) 2.9 or later.
+Building from source needs [Go](https://go.dev/) 1.27 or later.
 
 ## Configuration
 
@@ -66,7 +65,7 @@ The `deps`, `release` and `codemeta` commands need only `modulePrefix`.
 ## Build
 
 ```
-deno task build
+make build
 ```
 
 The program is written to `bin/wk`.
@@ -94,11 +93,11 @@ make release      # release check, tests, and the archives in dist/
 ## Tests
 
 ```
-deno task test
+make test
 ```
 
 The cases are plain files under `testdata/` and run `wk` as a program. Set
-`WK_BIN` to test a built executable instead of `wk.ts`.
+`WK_BIN` to test a built executable instead.
 
 ## License
 
