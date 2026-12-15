@@ -14,7 +14,7 @@ version: 0.0.0
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
-  - Go >= 1.27
+  - Go >= 1.27.4
 
 keywords:
   - workspace
@@ -48,14 +48,14 @@ The wk command line tool for curating a workspace of projects: discovery, reposi
 
 ## Programming languages
 
-- Go >= 1.27
+- Go >= 1.27.4
 
 
 
 
 ## Software Requirements
 
-- Go >= 1.27
+- Go >= 1.27.4
 
 
 

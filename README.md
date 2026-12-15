@@ -41,7 +41,7 @@ See [INSTALL.md](INSTALL.md) to install it.
 | [`cmt`](https://github.com/caltechlibrary/CMTools) | `project create` |
 | [`kb`](https://github.com/rsdoiel/knowledge), with a knowledge base in the workspace | `project create` |
 
-Building from source needs [Go](https://go.dev/) 1.27 or later.
+Building from source needs [Go](https://go.dev/) 1.27.4 or later.
 
 ## Configuration
 

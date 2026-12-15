@@ -22,10 +22,10 @@
   "name": "workerkit",
   "license": "https://www.gnu.org/licenses/agpl-3.0.txt",
   "programmingLanguage": [
-    "Go >= 1.27"
+    "Go >= 1.27.4"
   ],
   "softwareRequirements": [
-    "Go >= 1.27"
+    "Go >= 1.27.4"
   ],
   "version": "0.0.0",
   "developmentStatus": "concept",

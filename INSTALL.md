@@ -42,7 +42,7 @@ On macOS or Windows the system may refuse to run an unsigned program; see
 
 ## From source
 
-You need [Go](https://go.dev/) 1.27 or later, Make and
+You need [Go](https://go.dev/) 1.27.4 or later, Make and
 [Pandoc](https://pandoc.org/).
 
 ```sh
