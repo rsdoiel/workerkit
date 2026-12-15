@@ -64,7 +64,10 @@ type repo struct {
 // ported lists the commands the Go program carries out so far, as "noun verb".
 // A case that uses another command is skipped until its phase of the port is
 // done.
-var ported = map[string]bool{"project list": true, "project show": true, "repo ignore": true}
+var ported = map[string]bool{
+	"project list": true, "project show": true,
+	"repo status": true, "repo clone": true, "repo pull": true, "repo ignore": true,
+}
 
 // plain lists the first words of the cases that need no workspace command: ""
 // stands for a case that names none, such as --version.
