@@ -123,17 +123,7 @@ func (l *lab) unchanged(path string, args ...string) {
 
 var create = []string{"project", "create", "frob", "go", "module", "--description", "Frobs."}
 
-func skipUnless(t *testing.T, keys ...string) {
-	t.Helper()
-	for _, k := range keys {
-		if !ported[k] {
-			t.Skipf("%s is not ported yet", k)
-		}
-	}
-}
-
 func TestNewFileCutShortIsNotLeft(t *testing.T) {
-	skipUnless(t, "project create")
 	l := workspace(t)
 	l.put("license.txt", big)
 	if l.wk(true, create...) == 0 {
@@ -151,21 +141,18 @@ func TestNewFileCutShortIsNotLeft(t *testing.T) {
 }
 
 func TestProjectListSurvivesACutShortWrite(t *testing.T) {
-	skipUnless(t, "project create")
 	l := workspace(t)
 	l.put("Experiments.md", "# Experiments\n\n"+big+"\n\n## Tools\n")
 	l.unchanged("Experiments.md", create...)
 }
 
 func TestRecordsIndexSurvivesACutShortWrite(t *testing.T) {
-	skipUnless(t, "project create")
 	l := workspace(t)
 	l.put("agents/projects/index.md", "# Index\n\n"+big+"\n")
 	l.unchanged("agents/projects/index.md", create...)
 }
 
 func TestGitignoreSurvivesACutShortWrite(t *testing.T) {
-	skipUnless(t, "repo ignore")
 	l := workspace(t)
 	l.nested()
 	l.put(".gitignore", "# "+big+"\n")
@@ -173,7 +160,6 @@ func TestGitignoreSurvivesACutShortWrite(t *testing.T) {
 }
 
 func TestCodemetaSurvivesACutShortWrite(t *testing.T) {
-	skipUnless(t, "codemeta sync")
 	l := workspace(t)
 	l.put("Experiments.md", "# Experiments\n\n## Tools\n\nfrob\n: F.\n")
 	l.put("frob/go.mod", "module example.com/me/frob\n\ngo 1.24\n")
@@ -188,7 +174,6 @@ func TestCodemetaSurvivesACutShortWrite(t *testing.T) {
 }
 
 func TestHandoffCutShortIsNotLeft(t *testing.T) {
-	skipUnless(t, "handoff new")
 	l := workspace(t)
 	dir := "agents/hand-off"
 	l.put(dir+"/old.md", "---\n---\n\n## State Recap\n\n"+big+"\n")
@@ -211,7 +196,6 @@ func TestHandoffCutShortIsNotLeft(t *testing.T) {
 }
 
 func TestReplacedFileKeepsItsLinkAndMode(t *testing.T) {
-	skipUnless(t, "repo ignore")
 	l := workspace(t)
 	l.nested()
 	l.put("settings/ignore", "# kept\n")
@@ -234,7 +218,6 @@ func TestReplacedFileKeepsItsLinkAndMode(t *testing.T) {
 }
 
 func TestReadOnlyFileIsNotReplaced(t *testing.T) {
-	skipUnless(t, "repo ignore")
 	l := workspace(t)
 	l.nested()
 	l.put(".gitignore", "# kept\n")

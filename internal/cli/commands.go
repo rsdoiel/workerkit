@@ -34,6 +34,16 @@ func init() {
 			}
 			return workerkit.ReleaseCheck(c.Workspace, c.Args, dir)
 		}},
+		Command{Noun: "project", Verb: "create", MaxArgs: 3, Takes: []string{"description", "section"}, Run: func(c *Call) (workerkit.Result, error) {
+			return workerkit.ProjectCreate(c.Workspace, c.Args, c.Options)
+		}},
+		Command{Noun: "handoff", Verb: "new", MaxArgs: 2, Run: func(c *Call) (workerkit.Result, error) {
+			dir, err := cwd()
+			if err != nil {
+				return workerkit.Result{}, err
+			}
+			return workerkit.HandoffNew(c.Workspace, c.Args, dir)
+		}},
 		Command{Noun: "repo", Verb: "ignore", MaxArgs: 0, Takes: []string{"write"}, Run: repoIgnore},
 	)
 }

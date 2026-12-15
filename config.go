@@ -29,7 +29,8 @@ type Config struct {
  *
  * Fields:
  *   CopyrightHolder (string) — who holds the copyright
- *   Author ([]any) — copied into codemeta.json as written
+ *   Author ([]json.RawMessage) — copied into codemeta.json as written, members
+ *   in the order they were written
  *   License (string) — the license's URL
  *   LicenseText (string) — the content of the file licenseFile names
  *   Section (string) — the project list heading new entries go under; empty
@@ -41,7 +42,7 @@ type Config struct {
 type ProjectConfig struct {
 	Config
 	CopyrightHolder string
-	Author          []any
+	Author          []json.RawMessage
 	License         string
 	LicenseText     string
 	Section         string
@@ -126,7 +127,12 @@ func LoadProjectConfig(root string) (ProjectConfig, error) {
 	if c.CopyrightHolder, err = text("copyrightHolder"); err != nil {
 		return c, err
 	}
-	author, _ := doc["author"].([]any)
+	var authors struct {
+		Author []json.RawMessage `json:"author"`
+	}
+	// An author that is not a list leaves the list empty, which is reported.
+	_ = json.Unmarshal(raw, &authors)
+	author := authors.Author
 	if len(author) == 0 {
 		return c, BadConfig(fmt.Sprintf(`%s: it needs "author", a list`, configName))
 	}
