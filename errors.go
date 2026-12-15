@@ -106,3 +106,55 @@ func AsFailure(err error) *Failure {
 	}
 	return &Failure{err.Error(), "internal", 70}
 }
+
+/** BadConfig is a configuration file that is present but wrong.
+ *
+ * Parameters:
+ *   message (string) — one line for standard error
+ *
+ * Returns:
+ *   *Failure — class "config", code 78
+ *
+ * Example:
+ *   return workerkit.BadConfig(`wk.json: it needs "modulePrefix"`)
+ */
+func BadConfig(message string) *Failure { return &Failure{message, "config", 78} }
+
+/** Unavailable is a needed service or program that cannot be reached.
+ *
+ * Parameters:
+ *   message (string) — one line for standard error
+ *
+ * Returns:
+ *   *Failure — class "unavailable", code 69
+ *
+ * Example:
+ *   return workerkit.Unavailable("git was not found")
+ */
+func Unavailable(message string) *Failure { return &Failure{message, "unavailable", 69} }
+
+/** IOFailure is a read or write that failed part way.
+ *
+ * Parameters:
+ *   message (string) — one line for standard error
+ *
+ * Returns:
+ *   *Failure — class "io", code 74
+ *
+ * Example:
+ *   return workerkit.IOFailure("write .gitignore: file too large")
+ */
+func IOFailure(message string) *Failure { return &Failure{message, "io", 74} }
+
+/** CantCreate is output that cannot be created.
+ *
+ * Parameters:
+ *   message (string) — one line for standard error
+ *
+ * Returns:
+ *   *Failure — class "cant_create", code 73
+ *
+ * Example:
+ *   return workerkit.CantCreate("frob/LICENSE exists")
+ */
+func CantCreate(message string) *Failure { return &Failure{message, "cant_create", 73} }

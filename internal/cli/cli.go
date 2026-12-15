@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strconv"
 
 	"github.com/rsdoiel/workerkit"
 )
@@ -16,13 +17,16 @@ import (
  * Fields:
  *   Args ([]string) — the words after the noun and verb
  *   Options (map[string]string) — the options given, by long name
+ *   Workspace (*workerkit.Workspace) — the workspace found from the current
+ *   directory
  *
  * Example:
  *   c := &Call{Args: []string{"frob"}, Options: map[string]string{}}
  */
 type Call struct {
-	Args    []string
-	Options map[string]string
+	Args      []string
+	Options   map[string]string
+	Workspace *workerkit.Workspace
 }
 
 /** Command is one row of the command table.
@@ -178,7 +182,15 @@ func dispatch(options map[string]string, words []string, stdout, stderr io.Write
 			return 0, workerkit.Usage(fmt.Sprintf("--%s does not apply to %s %s", name, noun, verb))
 		}
 	}
-	result, err := command.Run(&Call{Args: args, Options: options})
+	dir, err := cwd()
+	if err != nil {
+		return 0, err
+	}
+	w, err := workerkit.FindWorkspace(dir)
+	if err != nil {
+		return 0, err
+	}
+	result, err := command.Run(&Call{Args: args, Options: options, Workspace: w})
 	if err != nil {
 		return 0, err
 	}
@@ -284,3 +296,5 @@ func plain(verb string, args []string, options map[string]string, stdout io.Writ
 func versionLine() string {
 	return trimEnd(fmt.Sprintf("wk %s %s %s", workerkit.Version, workerkit.ReleaseDate, workerkit.ReleaseHash))
 }
+
+func itoa(n int) string { return strconv.Itoa(n) }

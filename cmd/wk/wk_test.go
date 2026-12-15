@@ -61,14 +61,14 @@ type repo struct {
 	After  map[string]string `json:"after"`
 }
 
-// ported lists the commands the Go program carries out so far. A case that
-// uses another command is skipped until its phase of the port is done. Help
-// is listed when its topics are ported.
-var ported = map[string]bool{}
+// ported lists the commands the Go program carries out so far, as "noun verb".
+// A case that uses another command is skipped until its phase of the port is
+// done.
+var ported = map[string]bool{"project list": true, "project show": true, "repo ignore": true}
 
-// portedNouns lists the first words of the cases that run; "" stands for a
-// case that names no command, such as --version.
-var portedNouns = map[string]bool{"": true, "help": true, "version": true, "license": true}
+// plain lists the first words of the cases that need no workspace command: ""
+// stands for a case that names none, such as --version.
+var plain = map[string]bool{"": true, "help": true, "version": true, "license": true}
 
 var wkBin string
 
@@ -382,13 +382,19 @@ func commit(t *testing.T, root string, files map[string]*string) {
 	}
 }
 
-func firstWord(args []string) string {
+// commandOf names the command a case runs: its first two words that are not
+// options, joined by a space.
+func commandOf(args []string) string {
+	var words []string
 	for _, a := range args {
 		if !strings.HasPrefix(a, "-") {
-			return a
+			words = append(words, a)
 		}
 	}
-	return ""
+	if len(words) > 2 {
+		words = words[:2]
+	}
+	return strings.Join(words, " ")
 }
 
 type outcome struct {
@@ -406,11 +412,12 @@ func TestCases(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
-			noun := firstWord(c.Args)
+			command := commandOf(c.Args)
+			noun, _, _ := strings.Cut(command, " ")
 			// WK_ALL runs every case, to check this harness against the
 			// TypeScript prototype's executable.
-			if os.Getenv("WK_ALL") == "" && !portedNouns[noun] {
-				t.Skipf("%q is not ported yet", noun)
+			if os.Getenv("WK_ALL") == "" && !plain[noun] && !ported[command] {
+				t.Skipf("%q is not ported yet", command)
 			}
 			runCase(t, c, repos, linked)
 		})

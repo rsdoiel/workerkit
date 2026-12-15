@@ -53,3 +53,21 @@ func TestAsFailure(t *testing.T) {
 		t.Error("a Failure should come back as itself")
 	}
 }
+
+func TestMoreFailureClasses(t *testing.T) {
+	cases := []struct {
+		f    *Failure
+		kind string
+		code int
+	}{
+		{BadConfig("wk.json: bad"), "config", 78},
+		{Unavailable("git was not found"), "unavailable", 69},
+		{IOFailure("write failed"), "io", 74},
+		{CantCreate("exists"), "cant_create", 73},
+	}
+	for _, c := range cases {
+		if c.f.Kind != c.kind || c.f.Code != c.code {
+			t.Errorf("%q: got %s %d, want %s %d", c.f.Message, c.f.Kind, c.f.Code, c.kind, c.code)
+		}
+	}
+}
