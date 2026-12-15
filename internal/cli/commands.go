@@ -17,6 +17,9 @@ func init() {
 		Command{Noun: "repo", Verb: "status", MaxArgs: 1, Run: repoStatus},
 		Command{Noun: "repo", Verb: "clone", MaxArgs: -1, Run: repoClone},
 		Command{Noun: "repo", Verb: "pull", MaxArgs: -1, Run: repoPull},
+		Command{Noun: "deps", Verb: "check", MaxArgs: -1, Run: func(c *Call) (workerkit.Result, error) {
+			return workerkit.DepsCheck(c.Workspace, c.Args)
+		}},
 		Command{Noun: "repo", Verb: "ignore", MaxArgs: 0, Takes: []string{"write"}, Run: repoIgnore},
 	)
 }
