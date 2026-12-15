@@ -1,0 +1,253 @@
+// Package cli is the command line of wk: the command table, option parsing
+// and output.
+package cli
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+
+	"github.com/rsdoiel/workerkit"
+)
+
+/** Call is what a command is run with.
+ *
+ * Fields:
+ *   Args ([]string) — the words after the noun and verb
+ *   Options (map[string]string) — the options given, by long name
+ *
+ * Example:
+ *   c := &Call{Args: []string{"frob"}, Options: map[string]string{}}
+ */
+type Call struct {
+	Args    []string
+	Options map[string]string
+}
+
+/** Command is one row of the command table.
+ *
+ * Fields:
+ *   Noun, Verb (string) — the two words that name it
+ *   MaxArgs (int) — the most words it takes after them; -1 for any number
+ *   Takes ([]string) — the options it accepts besides --help, --version,
+ *   --license and --json
+ *   Run (func(*Call) (workerkit.Result, error)) — carries it out
+ *
+ * Example:
+ *   Command{Noun: "project", Verb: "list", MaxArgs: 0, Run: projectList}
+ */
+type Command struct {
+	Noun, Verb string
+	MaxArgs    int
+	Takes      []string
+	Run        func(*Call) (workerkit.Result, error)
+}
+
+// commands is the command table: usage checks and dispatch come from it. Each
+// phase of the port adds its rows.
+var commands = []Command{}
+
+// errorObject is a failure as it appears in --json output.
+type errorObject struct {
+	Error string `json:"error"`
+	Class string `json:"class"`
+	Code  int    `json:"code"`
+}
+
+func objectOf(f *workerkit.Failure) errorObject {
+	return errorObject{f.Message, f.Kind, f.Code}
+}
+
+/** printJSON writes data as indented JSON, with any errors added to it as
+ * "errors". Markup characters are not escaped.
+ *
+ * Parameters:
+ *   w (io.Writer) — where to write
+ *   data (any) — a value that marshals to a JSON object
+ *   errs ([]errorObject) — failures to add; none leaves data as it is
+ *
+ * Returns:
+ *   error — if data cannot be marshaled
+ *
+ * Example:
+ *   printJSON(os.Stdout, map[string]any{"a": 1}, nil)
+ */
+func printJSON(w io.Writer, data any, errs []errorObject) error {
+	raw, err := marshal(data)
+	if err != nil {
+		return err
+	}
+	raw = bytes.TrimSpace(raw)
+	if len(errs) > 0 {
+		list, err := marshal(errs)
+		if err != nil {
+			return err
+		}
+		body := bytes.TrimSpace(raw)
+		if len(body) < 2 || body[0] != '{' || body[len(body)-1] != '}' {
+			return fmt.Errorf("result data is not a JSON object")
+		}
+		inner := bytes.TrimSpace(body[1 : len(body)-1])
+		var merged bytes.Buffer
+		merged.WriteByte('{')
+		if len(inner) > 0 {
+			merged.Write(inner)
+			merged.WriteByte(',')
+		}
+		merged.WriteString(`"errors":`)
+		merged.Write(bytes.TrimSpace(list))
+		merged.WriteByte('}')
+		raw = merged.Bytes()
+	}
+	var out bytes.Buffer
+	if err := json.Indent(&out, raw, "", "  "); err != nil {
+		return err
+	}
+	out.WriteByte('\n')
+	_, err = w.Write(out.Bytes())
+	return err
+}
+
+func marshal(v any) ([]byte, error) {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return b.Bytes(), nil
+}
+
+// help prints a help topic. The topics arrive with the help phase of the port.
+func help(stdout io.Writer, topic string) error {
+	return workerkit.Usage("no help topic " + topic)
+}
+
+func dispatch(options map[string]string, words []string, stdout, stderr io.Writer) (int, error) {
+	var noun, verb string
+	var args []string
+	if len(words) > 0 {
+		noun = words[0]
+	}
+	if len(words) > 1 {
+		verb = words[1]
+		args = words[2:]
+	}
+	_, helpAsked := options["help"]
+	switch {
+	case helpAsked:
+		return 0, help(stdout, noun)
+	case has(options, "version"):
+		fmt.Fprintln(stdout, trimEnd(fmt.Sprintf("wk %s %s %s", workerkit.Version, workerkit.ReleaseDate, workerkit.ReleaseHash)))
+		return 0, nil
+	case has(options, "license"):
+		fmt.Fprint(stdout, workerkit.LicenseText)
+		return 0, nil
+	case len(words) == 0:
+		return 0, workerkit.Usage("expected a command; see wk help")
+	case noun == "help":
+		if len(words) > 2 {
+			return 0, workerkit.Usage("help takes at most one TOPIC")
+		}
+		return 0, help(stdout, verb)
+	}
+	known := false
+	for _, c := range commands {
+		known = known || c.Noun == noun
+	}
+	if !known {
+		return 0, workerkit.Usage("unknown command " + noun)
+	}
+	if len(words) == 1 {
+		return 0, workerkit.Usage(fmt.Sprintf("%s needs a verb; see wk help %s", noun, noun))
+	}
+	var command *Command
+	for i := range commands {
+		if commands[i].Noun == noun && commands[i].Verb == verb {
+			command = &commands[i]
+		}
+	}
+	if command == nil {
+		return 0, workerkit.Usage(fmt.Sprintf("unknown command %s %s", noun, verb))
+	}
+	if command.MaxArgs >= 0 && len(args) > command.MaxArgs {
+		return 0, workerkit.Usage(fmt.Sprintf("too many arguments for %s %s", noun, verb))
+	}
+	for name := range options {
+		if name != "json" && !contains(command.Takes, name) {
+			return 0, workerkit.Usage(fmt.Sprintf("--%s does not apply to %s %s", name, noun, verb))
+		}
+	}
+	result, err := command.Run(&Call{Args: args, Options: options})
+	if err != nil {
+		return 0, err
+	}
+	var errs []errorObject
+	for _, f := range result.Failures {
+		errs = append(errs, objectOf(f))
+	}
+	if has(options, "json") {
+		if err := printJSON(stdout, result.Data, errs); err != nil {
+			return 0, err
+		}
+	} else {
+		io.WriteString(stdout, result.Text)
+	}
+	for _, f := range result.Failures {
+		fmt.Fprintf(stderr, "wk: %s\n", f.Message)
+	}
+	for _, note := range result.Notes {
+		if note != "" {
+			fmt.Fprintf(stderr, "wk: %s\n", note)
+		}
+	}
+	if len(result.Failures) > 0 {
+		return result.Failures[0].Code, nil
+	}
+	return result.Status, nil
+}
+
+func has(options map[string]string, name string) bool {
+	_, ok := options[name]
+	return ok
+}
+
+func trimEnd(s string) string {
+	for len(s) > 0 && (s[len(s)-1] == ' ' || s[len(s)-1] == '\n') {
+		s = s[:len(s)-1]
+	}
+	return s
+}
+
+/** Run executes one command line and returns the exit code.
+ *
+ * Parameters:
+ *   args ([]string) — the command-line arguments, without the program name
+ *   stdout, stderr (io.Writer) — where output and diagnostics go
+ *
+ * Returns:
+ *   int — the exit code; see EXIT STATUS in the help
+ *
+ * Example:
+ *   code := cli.Run([]string{"project", "list"}, os.Stdout, os.Stderr)
+ */
+func Run(args []string, stdout, stderr io.Writer) int {
+	jsonMode := false
+	options, words, err := parseArgs(args)
+	if err == nil {
+		jsonMode = has(options, "json")
+		var code int
+		code, err = dispatch(options, words, stdout, stderr)
+		if err == nil {
+			return code
+		}
+	}
+	f := workerkit.AsFailure(err)
+	if jsonMode {
+		raw, _ := marshal(objectOf(f))
+		stdout.Write(raw)
+	}
+	fmt.Fprintf(stderr, "wk: %s\n", f.Message)
+	return f.Code
+}

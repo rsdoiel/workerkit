@@ -28,7 +28,7 @@ test:
 
 # The files derived from codemeta.json. Commit them before "make release".
 generate:
-	cmt codemeta.json version.ts about.md CITATION.cff
+	cmt codemeta.json version.go about.md CITATION.cff
 	$(MAKE) installers help-pages
 
 installers:
