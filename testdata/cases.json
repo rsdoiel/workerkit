@@ -3351,7 +3351,8 @@
     },
     "stderrIncludes": [
       "codemeta.json"
-    ]
+    ],
+    "failing": []
   },
   {
     "name": "release check: malformed codemeta.json",
@@ -3372,7 +3373,8 @@
     },
     "stderrIncludes": [
       "codemeta.json"
-    ]
+    ],
+    "failing": []
   },
   {
     "name": "release check: no version",

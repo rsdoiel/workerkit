@@ -67,7 +67,7 @@ type repo struct {
 var ported = map[string]bool{
 	"project list": true, "project show": true,
 	"repo status": true, "repo clone": true, "repo pull": true, "repo ignore": true,
-	"deps check": true, "codemeta sync": true,
+	"deps check": true, "codemeta sync": true, "release order": true, "release check": true,
 }
 
 // plain lists the first words of the cases that need no workspace command: ""

@@ -24,6 +24,16 @@ func init() {
 			_, write := c.Options["write"]
 			return workerkit.CodemetaSync(c.Workspace, c.Args, write)
 		}},
+		Command{Noun: "release", Verb: "order", MaxArgs: 0, Run: func(c *Call) (workerkit.Result, error) {
+			return workerkit.ReleaseOrder(c.Workspace)
+		}},
+		Command{Noun: "release", Verb: "check", MaxArgs: 1, Run: func(c *Call) (workerkit.Result, error) {
+			dir, err := cwd()
+			if err != nil {
+				return workerkit.Result{}, err
+			}
+			return workerkit.ReleaseCheck(c.Workspace, c.Args, dir)
+		}},
 		Command{Noun: "repo", Verb: "ignore", MaxArgs: 0, Takes: []string{"write"}, Run: repoIgnore},
 	)
 }
