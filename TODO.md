@@ -1,9 +1,21 @@
 
 # Action Items
 
+- [ ] Warn when a command-line program does not follow the options-and-verbs
+      practice (CODING.md in the workspace, "Command-line options and verbs"):
+      a program without -h/--help, -v/--version and -l/--license, or one that
+      takes verbs without the help, version and license verbs.
+
 ## GitHub
 
 - [ ] issue #1 The todo cli should be folded into workerkit
       Workerkit's kb should have a verb taking over the
       function of the todo cli. This way a single tool
       could replace two separate cli.
+- [ ] issue #2 Bring wk into the options-and-verbs practice for command line programs
+      A command line program has the options -h/--help, -v/--version and
+      -l/--license. A program that takes verbs also has the verbs help, version
+      and license, each doing what its option does. wk should follow this
+      itself, and the program that "wk project create NAME go cli" writes
+      should follow it too: today it takes no verbs and rejects -help,
+      -version and -license.
