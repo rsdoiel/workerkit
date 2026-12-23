@@ -19,3 +19,10 @@
       itself, and the program that "wk project create NAME go cli" writes
       should follow it too: today it takes no verbs and rejects -help,
       -version and -license.
+- [ ] issue #? Pickup the what CMTools used to do
+      CMTools is a depricated project. I would like to phase out using
+      it in my personal projects. I would like to have the `wk` command
+      support the generation ability of CMTools' `cmt` cli with the
+      necessary fixes in the generated check to match my current
+      development practices. Example, the version.go generated should
+      match `go fmt version.go` correctly.
