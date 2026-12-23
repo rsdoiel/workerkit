@@ -5,6 +5,7 @@
       practice (CODING.md in the workspace, "Command-line options and verbs"):
       a program without -h/--help, -v/--version and -l/--license, or one that
       takes verbs without the help, version and license verbs.
+- [ ] Document what I expect from a Makefile so Workerkit can check for conformance based on the type of project, example `make check-release`, `make install`, `make uninstall`, `make save`
 
 ## GitHub
 
